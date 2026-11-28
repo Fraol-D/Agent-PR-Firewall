@@ -71,8 +71,13 @@ export function failDeletes(message) {
   control.failDeleteMessage = message;
 }
 
-export function setRpcError(message) {
-  control.rpcError = message;
+export function setRpcError(message, fields) {
+  control.rpcError = {
+    message,
+    code: fields?.code ?? null,
+    details: fields?.details ?? null,
+    hint: fields?.hint ?? null,
+  };
 }
 
 export function setRpcHandler(fn) {
@@ -273,7 +278,15 @@ export function createFakeClient() {
         return Promise.resolve(control.rpcHandler(fn, clone(args), tables));
       }
       if (control.rpcError) {
-        return Promise.resolve({ data: null, error: { message: control.rpcError } });
+        return Promise.resolve({
+          data: null,
+          error: {
+            message: control.rpcError.message,
+            code: control.rpcError.code,
+            details: control.rpcError.details,
+            hint: control.rpcError.hint,
+          },
+        });
       }
       return Promise.resolve({ data: null, error: null });
     },

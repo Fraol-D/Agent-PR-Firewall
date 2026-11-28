@@ -206,7 +206,7 @@ POST /api/analysis/start
   → Stage 2 risk: computeRiskFromFindings (deterministic scores/factors)
   → Impact: fetch tree+blobs @ head_sha → reverse import graph → blast radius
   → Stage 4: computeFinalDecision(risk × scope, then HIGH-impact escalate)
-  → persist atomically via complete_analysis_atomic (migration 005) or sequential fallback
+  → persist only through complete_analysis_atomic (migration 005); a missing RPC fails closed
   → UI polls GET /api/analysis/:id (capped; stale jobs healed ~6 min)
 ```
 
@@ -441,9 +441,13 @@ and write them **in the same transaction** as findings, risk_factors, and change
 
 **User status:** Migration reported **successful** on their Supabase project after the drop-first fix.
 
-### Fallback
+### Missing RPC
 
-If RPC is missing/old signature, `services/analyses.ts` falls back to sequential multi-step persistence (same as before).
+`complete_analysis_atomic` is the only completion persistence path. Child-row replacement, the parent completion update, and the `analysis_completed` event run in that RPC's transaction. There is no sequential completion fallback. If the RPC is missing, completion fails closed and the application does not write completion data sequentially.
+
+Failure cleanup uses a guarded `pending`/`running` → `failed` transition before it deletes child rows. That cleanup is still several autocommit operations, not one atomic transaction. A process interruption can leave stale child rows or omit the failure event.
+
+Real PostgreSQL concurrency verification of that failure-cleanup interleaving remains outstanding.
 
 ---
 

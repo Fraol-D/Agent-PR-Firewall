@@ -1211,12 +1211,12 @@ export async function persistCompletedAnalysis(
       rpc: (
         fn: string,
         args: Record<string, unknown>,
-      ) => Promise<{ error: { message: string } | null }>;
+      ) => Promise<{ error: AtomicRpcError | null }>;
     }
   ).rpc("complete_analysis_atomic", rpcArgs);
 
   if (persistError) {
-    if (isMissingAtomicRpc(persistError.message)) {
+    if (isMissingAtomicRpc(persistError)) {
       throw new Error(
         `Atomic persistence is unavailable: complete_analysis_atomic is not installed (${persistError.message}). The analysis was not marked completed.`,
       );
@@ -1225,14 +1225,42 @@ export async function persistCompletedAnalysis(
   }
 }
 
+type AtomicRpcError = {
+  message: string;
+  code?: string | null;
+  details?: string | null;
+  hint?: string | null;
+};
+
 /**
- * PostgREST/Postgres signals that complete_analysis_atomic is not installed.
- * A bare "could not find" is not enough: it also appears in unrelated row errors.
+ * True only when this complete_analysis_atomic call itself is unavailable.
+ * PGRST002 and a generic schema-cache failure are connectivity errors.
+ * A missing-function error must name this function, not some other one.
  */
-function isMissingAtomicRpc(message: string): boolean {
-  return /function .* does not exist|schema cache|could not find the function|PGRST202/i.test(
-    message,
-  );
+function isMissingAtomicRpc(error: AtomicRpcError): boolean {
+  const code = (error.code ?? "").trim().toUpperCase();
+  if (code === "PGRST002") return false;
+
+  const text = [error.message, error.details, error.hint]
+    .filter((part): part is string => typeof part === "string" && part.length > 0)
+    .join("\n");
+  const namesAtomic = /complete_analysis_atomic/i.test(text);
+
+  if (code === "PGRST202") {
+    return namesAtomic || !/function/i.test(text);
+  }
+
+  if (!namesAtomic) return false;
+
+  return text.split("\n").some((line) => {
+    const namesThisFunction = /complete_analysis_atomic/i.test(line);
+    if (!namesThisFunction) return false;
+    if (/\bPGRST202\b/.test(line)) return true;
+    if (/function\s+/i.test(line) && /does not exist/i.test(line)) return true;
+    return (
+      /could not find the function/i.test(line) && /schema cache/i.test(line)
+    );
+  });
 }
 
 /** Deletes one analysis's child rows. Only call after a failed-status claim. */

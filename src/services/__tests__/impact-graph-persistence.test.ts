@@ -211,6 +211,82 @@ function completionResult(impact: Awaited<ReturnType<typeof sampleImpact>>) {
   };
 }
 
+function assertUnchangedAfterRpcError(error: Error, missing: boolean) {
+  if (missing) {
+    assert.match(
+      error.message,
+      /Atomic persistence is unavailable: complete_analysis_atomic is not installed/,
+    );
+  } else {
+    assert.match(error.message, /^Atomic persistence failed:/);
+    assert.equal(error.message.includes("not installed"), false);
+  }
+
+  const row = (getStore() as { analyses: Array<Record<string, unknown>> }).analyses[0];
+  assert.equal(row.status, "running");
+  assert.deepEqual(row.context_stats, { sentinel: true });
+  assert.equal(analysesUpdates().length, 0);
+  assert.equal(
+    (getStore() as { risk_factors: Array<{ title: string }> }).risk_factors[0]?.title,
+    "pre-existing-factor",
+  );
+  assert.equal(
+    analysisEvents().some((event) => event.event_type === "analysis_completed"),
+    false,
+  );
+}
+
+async function capturePersistError(
+  message: string,
+  fields?: { code?: string },
+): Promise<Error> {
+  await loadServices();
+  const impact = await sampleImpact();
+  seedAnalysis({ contextStats: { sentinel: true } });
+  markAnalysisRunning();
+  (getStore() as { risk_factors: Array<Record<string, unknown>> }).risk_factors.push({
+    id: "factor-sentinel",
+    analysis_id: ANALYSIS_ID,
+    title: "pre-existing-factor",
+  });
+  setRpcError(message, fields);
+
+  let caught: Error | null = null;
+  await assert.rejects(
+    () =>
+      persistCompletedAnalysis(
+        createFakeClient() as never,
+        completionJob,
+        completionResult(impact) as never,
+        15,
+      ),
+    (error: Error) => {
+      caught = error;
+      return true;
+    },
+  );
+  if (!caught) {
+    throw new Error("persistCompletedAnalysis did not reject");
+  }
+  return caught;
+}
+
+async function assertMissingAtomicRpc(
+  message: string,
+  fields?: { code?: string },
+) {
+  const error = await capturePersistError(message, fields);
+  assertUnchangedAfterRpcError(error, true);
+}
+
+async function assertOrdinaryRpcFailure(
+  message: string,
+  fields?: { code?: string },
+) {
+  const error = await capturePersistError(message, fields);
+  assertUnchangedAfterRpcError(error, false);
+}
+
 function seedAnalysis(input: {
   contextStats: unknown;
   affectedAreas?: Array<Record<string, unknown>>;
@@ -498,6 +574,62 @@ describe("persistCompletedAnalysis writers", () => {
     assert.deepEqual(row.context_stats, { sentinel: true });
     assert.equal(analysesUpdates().length, 0);
     assert.equal(analysisEvents().length, 0);
+  });
+
+  test("PGRST202 for complete_analysis_atomic is a missing RPC", async () => {
+    await assertMissingAtomicRpc(
+      "Could not find the function public.complete_analysis_atomic",
+      { code: "PGRST202" },
+    );
+  });
+
+  test("an explicit PostgreSQL missing-function error for complete_analysis_atomic is a missing RPC", async () => {
+    await assertMissingAtomicRpc(
+      "function public.complete_analysis_atomic(uuid, uuid, text) does not exist",
+    );
+  });
+
+  test("an explicit PostgREST schema-cache miss for complete_analysis_atomic is a missing RPC", async () => {
+    await assertMissingAtomicRpc(
+      "Could not find the function public.complete_analysis_atomic in the schema cache",
+    );
+  });
+
+  test("PGRST002 is not a missing atomic RPC", async () => {
+    await assertOrdinaryRpcFailure(
+      "Could not query the database for the schema cache. Retrying.",
+      { code: "PGRST002" },
+    );
+  });
+
+  test("a generic schema-cache error is not a missing atomic RPC", async () => {
+    await assertOrdinaryRpcFailure(
+      "Could not query the database for the schema cache. Retrying.",
+    );
+    await assertOrdinaryRpcFailure("schema cache");
+  });
+
+  test("a missing-function error for another function is not a missing atomic RPC", async () => {
+    await assertOrdinaryRpcFailure(
+      "function public.uuid_generate_v4() does not exist",
+    );
+    await assertOrdinaryRpcFailure(
+      "Could not find the function public.refresh_impact_graph in the schema cache",
+    );
+    await assertOrdinaryRpcFailure(
+      "Could not find the function public.refresh_impact_graph in the schema cache",
+      { code: "PGRST202" },
+    );
+  });
+
+  test("permission denied and deadlock errors are not a missing atomic RPC", async () => {
+    await assertOrdinaryRpcFailure(
+      "permission denied for function complete_analysis_atomic",
+    );
+    await assertOrdinaryRpcFailure(
+      "deadlock detected while locking table analysis_findings",
+    );
+    await assertOrdinaryRpcFailure("invalid input syntax for type uuid");
   });
 
   test("a cleanup failure does not replace the persistence error", async () => {

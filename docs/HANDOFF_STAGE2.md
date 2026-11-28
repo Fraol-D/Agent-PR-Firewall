@@ -76,7 +76,7 @@ Full detail: `docs/ARCHITECTURE.md`.
 - affectedFiles filtering  
 - `duration_ms` + dashboard performance card  
 - Structured analysis logs  
-- `complete_analysis_atomic` RPC + sequential fallback  
+- `complete_analysis_atomic` is the sole completion persistence path. A missing RPC fails closed; completion data is not written sequentially.
 
 ---
 
