@@ -357,63 +357,7 @@ describe("persistCompletedAnalysis writers", () => {
     assert.equal(analysesUpdates().length, 0);
   });
 
-  test("sequential fallback stores the same graph on context_stats.impact.graph", async () => {
-    await loadServices();
-    const impact = await sampleImpact();
-    seedAnalysis({ contextStats: { sentinel: true } });
-    setRpcError(
-      "Could not find the function public.complete_analysis_atomic in the schema cache",
-    );
-
-    await persistCompletedAnalysis(
-      createFakeClient() as never,
-      {
-        analysisId: ANALYSIS_ID,
-        pullRequestId: "pr-1",
-        headSha: "abc123def456",
-      },
-      completionResult(impact) as never,
-      15,
-    );
-
-    const stats = storedContextStats() as {
-      filesChanged: number;
-      baseSha: string;
-      sentinel?: boolean;
-      impact: {
-        classification: string;
-        confidence: number;
-        explanation: string;
-        directDependents: number;
-        totalDependents: number;
-        routes: string[];
-        graphMeta: unknown;
-        graph: ImpactGraphData;
-      };
-    };
-    assert.equal(stats.sentinel, undefined);
-    assert.equal(stats.filesChanged, 1);
-    assert.equal(stats.baseSha, "base-sha");
-    assert.equal(stats.impact.classification, impact.impactClassification);
-    assert.equal(stats.impact.confidence, impact.confidence);
-    assert.equal(stats.impact.explanation, impact.explanation);
-    assert.equal(stats.impact.directDependents, impact.directDependencyCount);
-    assert.equal(stats.impact.totalDependents, impact.totalDependencyCount);
-    assert.deepEqual(stats.impact.routes, impact.affectedRoutes);
-    assert.deepEqual(stats.impact.graphMeta, impact.graphMeta);
-    assert.deepEqual(stats.impact.graph, jsonClone(impact.impactGraph));
-    assert.equal(analysesUpdates().length, 1);
-    assert.equal(
-      (getStore() as { risk_factors: unknown[] }).risk_factors.length,
-      0,
-    );
-    assert.equal(
-      analysisEvents().some((event) => event.event_type === "analysis_completed"),
-      true,
-    );
-  });
-
-  test("a zero-row final update does not complete the analysis", async () => {
+  test("a missing atomic RPC does not store the graph or mark the analysis completed", async () => {
     await loadServices();
     const impact = await sampleImpact();
     seedAnalysis({ contextStats: { sentinel: true } });
@@ -421,7 +365,53 @@ describe("persistCompletedAnalysis writers", () => {
     setRpcError(
       "Could not find the function public.complete_analysis_atomic in the schema cache",
     );
-    setZeroRowAnalysesUpdate(true);
+
+    await assert.rejects(
+      () =>
+        persistCompletedAnalysis(
+          createFakeClient() as never,
+          {
+            analysisId: ANALYSIS_ID,
+            pullRequestId: "pr-1",
+            headSha: "abc123def456",
+          },
+          completionResult(impact) as never,
+          15,
+        ),
+      /Atomic persistence is unavailable: complete_analysis_atomic is not installed/,
+    );
+
+    const row = (getStore() as { analyses: Array<Record<string, unknown>> }).analyses[0];
+    assert.equal(row.status, "running");
+    assert.deepEqual(storedContextStats(), { sentinel: true });
+    assert.equal(analysesUpdates().length, 0);
+    assert.equal(
+      (getStore() as { risk_factors: unknown[] }).risk_factors.length,
+      0,
+    );
+    assert.equal(
+      (getStore() as { analysis_findings: unknown[] }).analysis_findings.length,
+      0,
+    );
+    assert.equal(
+      analysisEvents().some((event) => event.event_type === "analysis_completed"),
+      false,
+    );
+  });
+
+  test("a missing atomic RPC does not replace existing children or complete the analysis", async () => {
+    await loadServices();
+    const impact = await sampleImpact();
+    seedAnalysis({ contextStats: { sentinel: true } });
+    markAnalysisRunning();
+    (getStore() as { risk_factors: Array<Record<string, unknown>> }).risk_factors.push({
+      id: "factor-sentinel",
+      analysis_id: ANALYSIS_ID,
+      title: "pre-existing-factor",
+    });
+    setRpcError(
+      "Could not find the function public.complete_analysis_atomic in the schema cache",
+    );
 
     await assert.rejects(
       () =>
@@ -431,19 +421,32 @@ describe("persistCompletedAnalysis writers", () => {
           completionResult(impact) as never,
           15,
         ),
-      /no analysis row matched the id and head SHA/,
+      /Atomic persistence is unavailable: complete_analysis_atomic is not installed/,
     );
 
     const row = (getStore() as { analyses: Array<Record<string, unknown>> }).analyses[0];
     assert.equal(row.status, "running");
     assert.deepEqual(row.context_stats, { sentinel: true });
     assert.equal(
+      (getStore() as { risk_factors: Array<{ title: string }> }).risk_factors.length,
+      1,
+    );
+    assert.equal(
+      (getStore() as { risk_factors: Array<{ title: string }> }).risk_factors[0]
+        .title,
+      "pre-existing-factor",
+    );
+    assert.equal(
       analysisEvents().some((event) => event.event_type === "analysis_completed"),
+      false,
+    );
+    assert.equal(
+      analysisEvents().some((event) => event.event_type === "analysis_failed"),
       false,
     );
   });
 
-  test("a head SHA mismatch does not complete the analysis", async () => {
+  test("a missing atomic RPC does not complete an analysis with a different head SHA", async () => {
     await loadServices();
     const impact = await sampleImpact();
     seedAnalysis({ contextStats: { sentinel: true } });
@@ -462,7 +465,7 @@ describe("persistCompletedAnalysis writers", () => {
           completionResult(impact) as never,
           15,
         ),
-      /no analysis row matched the id and head SHA/,
+      /Atomic persistence is unavailable: complete_analysis_atomic is not installed/,
     );
 
     const row = (getStore() as { analyses: Array<Record<string, unknown>> }).analyses[0];
@@ -472,7 +475,7 @@ describe("persistCompletedAnalysis writers", () => {
     assert.equal(analysisEvents().length, 0);
   });
 
-  test("an unrelated RPC error does not use the sequential fallback", async () => {
+  test("an unrelated RPC error does not mark the analysis completed", async () => {
     await loadServices();
     const impact = await sampleImpact();
     seedAnalysis({ contextStats: { sentinel: true } });
@@ -865,10 +868,16 @@ describe("risk factor persistence invariant", () => {
     assert.equal(one.factors[0].title, "Token logged");
   });
 
-  test("sequential fallback writes factors only alongside findings", async () => {
+  test("a missing atomic RPC does not insert findings or replace risk factors", async () => {
     await loadServices();
     const impact = await sampleImpact();
     seedAnalysis({ contextStats: { sentinel: true } });
+    markAnalysisRunning();
+    (getStore() as { risk_factors: Array<Record<string, unknown>> }).risk_factors.push({
+      id: "stale-factor",
+      analysis_id: ANALYSIS_ID,
+      title: "stale-partial-factor",
+    });
     setRpcError(
       "Could not find the function public.complete_analysis_atomic in the schema cache",
     );
@@ -898,20 +907,34 @@ describe("risk factor persistence invariant", () => {
       },
     ] as never;
 
-    await persistCompletedAnalysis(
-      createFakeClient() as never,
-      completionJob,
-      result as never,
-      15,
+    await assert.rejects(
+      () =>
+        persistCompletedAnalysis(
+          createFakeClient() as never,
+          completionJob,
+          result as never,
+          15,
+        ),
+      /Atomic persistence is unavailable: complete_analysis_atomic is not installed/,
     );
 
+    const row = (getStore() as { analyses: Array<Record<string, unknown>> }).analyses[0];
+    assert.equal(row.status, "running");
     assert.equal(
       (getStore() as { analysis_findings: unknown[] }).analysis_findings.length,
+      0,
+    );
+    assert.equal(
+      (getStore() as { risk_factors: Array<{ title: string }> }).risk_factors.length,
       1,
     );
     assert.equal(
       (getStore() as { risk_factors: Array<{ title: string }> }).risk_factors[0].title,
-      "Token logged",
+      "stale-partial-factor",
+    );
+    assert.equal(
+      analysisEvents().some((event) => event.event_type === "analysis_completed"),
+      false,
     );
   });
 });

@@ -125,7 +125,7 @@ POST /api/analysis/start
   → AI provider → normalize → Zod
   → filter affectedFiles → calibrate confidence
   → deterministic merge decision (+ scope signals)
-  → atomic persist (RPC) or sequential fallback
+  → atomic persist (complete_analysis_atomic); a missing RPC fails closed
   → scope_score / scope_classification update
   → completed | failed
 UI polls GET /api/analysis/:id (capped; stale jobs healed)

@@ -29,6 +29,7 @@ const control = {
   /** Delete rejects with this message instead of removing rows. */
   failDeleteMessage: null,
   rpcError: null,
+  rpcHandler: null,
 };
 
 const mutations = [];
@@ -47,6 +48,7 @@ export function resetStore() {
   control.zeroRowAnalysesUpdate = false;
   control.failDeleteMessage = null;
   control.rpcError = null;
+  control.rpcHandler = null;
   mutations.length = 0;
   rpcCalls.length = 0;
 }
@@ -71,6 +73,10 @@ export function failDeletes(message) {
 
 export function setRpcError(message) {
   control.rpcError = message;
+}
+
+export function setRpcHandler(fn) {
+  control.rpcHandler = fn;
 }
 
 export function getMutations() {
@@ -171,8 +177,22 @@ class Query {
     const rows = this.#rows();
     if (this.operation === "insert") {
       const incoming = Array.isArray(this.payload) ? this.payload : [this.payload];
-      for (const row of incoming) rows.push(clone(row));
-      return { data: null, error: null };
+      const inserted = [];
+      for (const row of incoming) {
+        const copy = clone(row);
+        if (this.table === "analyses" && !copy.id) {
+          copy.id = `analysis-${rows.length + 1}`;
+        }
+        rows.push(copy);
+        inserted.push(clone(copy));
+      }
+      if (!this.returning) {
+        return { data: null, error: null };
+      }
+      if (single) {
+        return { data: inserted[0] ?? null, error: null };
+      }
+      return { data: inserted, error: null };
     }
 
     let matched = rows.filter((row) => matches(row, this.filters));
@@ -249,6 +269,9 @@ export function createFakeClient() {
     },
     rpc(fn, args) {
       rpcCalls.push({ fn, args: clone(args) });
+      if (control.rpcHandler) {
+        return Promise.resolve(control.rpcHandler(fn, clone(args), tables));
+      }
       if (control.rpcError) {
         return Promise.resolve({ data: null, error: { message: control.rpcError } });
       }

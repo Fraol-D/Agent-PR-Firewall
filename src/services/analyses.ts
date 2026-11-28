@@ -860,7 +860,7 @@ export async function startPullRequestAnalysis(input: {
   }
 }
 
-async function executeAnalysisJob(job: {
+export async function executeAnalysisJob(job: {
   analysisId: string;
   pullRequestId: string;
   headSha: string;
@@ -895,11 +895,17 @@ async function executeAnalysisJob(job: {
       );
     }
 
+    if (row.status !== "pending" && row.status !== "running") {
+      return;
+    }
+
     await admin
       .from("analyses")
       .update({ status: "running", started_at: started })
       .eq("id", job.analysisId)
-      .eq("head_sha", job.headSha);
+      .eq("pull_request_id", job.pullRequestId)
+      .eq("head_sha", job.headSha)
+      .in("status", ["pending", "running"]);
 
     const result = await runPullRequestAnalysis({
       analysisId: job.analysisId,
@@ -1004,53 +1010,98 @@ async function executeAnalysisJob(job: {
       err instanceof Error ? err.message : "Analysis failed unexpectedly";
     const durationMs = Math.max(0, Date.now() - startedMs);
 
-    logAnalysis(
-      "analysis_failed",
-      {
-        analysisId: job.analysisId,
-        pullRequestId: job.pullRequestId,
-        headSha: job.headSha,
-        durationMs,
-        reason: message.slice(0, 300),
-        ok: false,
-      },
-      "error",
-    );
-
-    try {
-      await cleanupAnalysisChildren(admin, job.analysisId);
-    } catch (cleanupErr) {
-      console.error(
-        "Analysis child cleanup failed while recording analysis failure:",
-        cleanupErr,
-      );
-    }
-
-    await admin
-      .from("analyses")
-      .update({
-        status: "failed",
-        completed_at: new Date().toISOString(),
-        duration_ms: durationMs,
-        error_message: message.slice(0, 1000),
-      })
-      .eq("id", job.analysisId)
-      .eq("head_sha", job.headSha);
-
-    await admin.from("analysis_events").insert({
-      analysis_id: job.analysisId,
-      pull_request_id: job.pullRequestId,
-      event_type: "analysis_failed",
-      message: message.slice(0, 500),
-      metadata: { duration_ms: durationMs, head_sha: job.headSha },
+    await failAnalysisWithCleanup(admin, {
+      analysisId: job.analysisId,
+      pullRequestId: job.pullRequestId,
+      headSha: job.headSha,
+      durationMs,
+      message,
     });
   }
 }
 
 /**
- * Writes a finished analysis through complete_analysis_atomic, or the
- * sequential fallback when that RPC is not installed. Both paths store
- * context_stats from buildPersistedContextStats, including impact.graph.
+ * Transitions an eligible in-flight analysis (pending/running) to failed and
+ * cleans up its child records only when that guarded status transition
+ * succeeds. Never overwrites or deletes children of a completed analysis.
+ */
+export async function failAnalysisWithCleanup(
+  admin: ReturnType<typeof createAdminClient>,
+  input: {
+    analysisId: string;
+    pullRequestId: string;
+    headSha: string;
+    durationMs: number;
+    message: string;
+  },
+): Promise<boolean> {
+  const { data: failedRow, error: updateError } = await admin
+    .from("analyses")
+    .update({
+      status: "failed",
+      completed_at: new Date().toISOString(),
+      duration_ms: input.durationMs,
+      error_message: input.message.slice(0, 1000),
+    })
+    .eq("id", input.analysisId)
+    .eq("pull_request_id", input.pullRequestId)
+    .eq("head_sha", input.headSha)
+    .in("status", ["pending", "running"])
+    .select("id")
+    .maybeSingle();
+
+  if (updateError) {
+    console.error(
+      "Failed to record analysis failure status:",
+      updateError.message,
+    );
+    return false;
+  }
+
+  if (!failedRow) {
+    return false;
+  }
+
+  logAnalysis(
+    "analysis_failed",
+    {
+      analysisId: input.analysisId,
+      pullRequestId: input.pullRequestId,
+      headSha: input.headSha,
+      durationMs: input.durationMs,
+      reason: input.message.slice(0, 300),
+      ok: false,
+    },
+    "error",
+  );
+
+  try {
+    await cleanupAnalysisChildren(admin, input.analysisId);
+  } catch (cleanupErr) {
+    console.error(
+      "Analysis child cleanup failed while recording analysis failure:",
+      cleanupErr,
+    );
+  }
+
+  await admin.from("analysis_events").insert({
+    analysis_id: input.analysisId,
+    pull_request_id: input.pullRequestId,
+    event_type: "analysis_failed",
+    message: input.message.slice(0, 500),
+    metadata: { duration_ms: input.durationMs, head_sha: input.headSha },
+  });
+
+  return true;
+}
+
+/**
+ * Writes a finished analysis through complete_analysis_atomic.
+ * context_stats comes from buildPersistedContextStats, including impact.graph.
+ * That RPC is the only completion write: it stores child rows, the parent
+ * status, and the completion event in one transaction. When the function is
+ * not installed, this throws and leaves the analysis unchanged. Callers record
+ * failure through failAnalysisWithCleanup.
  */
 export async function persistCompletedAnalysis(
   admin: ReturnType<typeof createAdminClient>,
@@ -1108,8 +1159,8 @@ export async function persistCompletedAnalysis(
     explanation: a.explanation ?? "",
   }));
 
-  // Atomic persistence: findings + factors + affected areas + final_decision
-  // (migration 005). Fallback sequential path if RPC not yet applied.
+  // complete_analysis_atomic (migration 005) writes findings, factors,
+  // affected areas, the parent row, and analysis_completed in one transaction.
   const rpcArgs: Record<string, unknown> = {
     p_analysis_id: job.analysisId,
     p_pull_request_id: job.pullRequestId,
@@ -1166,14 +1217,11 @@ export async function persistCompletedAnalysis(
 
   if (persistError) {
     if (isMissingAtomicRpc(persistError.message)) {
-      await persistAnalysisSequential(admin, job, result, durationMs);
-    } else {
-      await rethrowAfterCleanup(
-        admin,
-        job.analysisId,
-        new Error(`Atomic persistence failed: ${persistError.message}`),
+      throw new Error(
+        `Atomic persistence is unavailable: complete_analysis_atomic is not installed (${persistError.message}). The analysis was not marked completed.`,
       );
     }
+    throw new Error(`Atomic persistence failed: ${persistError.message}`);
   }
 }
 
@@ -1187,6 +1235,7 @@ function isMissingAtomicRpc(message: string): boolean {
   );
 }
 
+/** Deletes one analysis's child rows. Only call after a failed-status claim. */
 async function cleanupAnalysisChildren(
   admin: ReturnType<typeof createAdminClient>,
   analysisId: string,
@@ -1201,199 +1250,6 @@ async function cleanupAnalysisChildren(
   if (failed?.error) {
     throw new Error(failed.error.message);
   }
-}
-
-/**
- * Child cleanup is best-effort. A delete failure must not replace the
- * persistence error, and it cannot guarantee the child rows are gone.
- */
-async function rethrowAfterCleanup(
-  admin: ReturnType<typeof createAdminClient>,
-  analysisId: string,
-  error: Error,
-): Promise<never> {
-  try {
-    await cleanupAnalysisChildren(admin, analysisId);
-  } catch (cleanupErr) {
-    console.error(
-      "Analysis child cleanup failed after a persistence error:",
-      cleanupErr,
-    );
-  }
-  throw error;
-}
-
-/**
- * Sequential fallback when complete_analysis_atomic RPC is not installed.
- * Cleans children first, writes required rows, then marks completed.
- * On any failure: delete children and leave status to caller as failed.
- */
-async function persistAnalysisSequential(
-  admin: ReturnType<typeof createAdminClient>,
-  job: {
-    analysisId: string;
-    pullRequestId: string;
-    headSha: string;
-  },
-  result: Awaited<ReturnType<typeof runPullRequestAnalysis>>,
-  durationMs: number,
-): Promise<void> {
-  await cleanupAnalysisChildren(admin, job.analysisId);
-
-  if (result.deterministic.changedFiles.length > 0) {
-    const { error } = await admin.from("analysis_changed_files").insert(
-      result.deterministic.changedFiles.map((f) => ({
-        analysis_id: job.analysisId,
-        path: f.path,
-        previous_path: f.previousPath ?? null,
-        status: f.status,
-        additions: f.additions,
-        deletions: f.deletions,
-        category: f.category,
-        is_binary: f.isBinary,
-        excluded_from_ai: f.excludedFromAi,
-        exclude_reason: f.excludeReason ?? null,
-        patch_excerpt: f.excludedFromAi
-          ? null
-          : (f.patchExcerpt?.slice(0, 1500) ?? null),
-      })),
-    );
-    if (error) {
-      await rethrowAfterCleanup(
-        admin,
-        job.analysisId,
-        new Error(`Failed to persist changed files: ${error.message}`),
-      );
-    }
-  }
-
-  // computeRiskFromFindings emits one factor per AI finding and none for
-  // sensitive-area score adjustments. An empty findings list therefore has
-  // an empty factors list. Factors are written with the findings they came from.
-  if (result.ai.findings.length > 0) {
-    const { error } = await admin.from("analysis_findings").insert(
-      result.ai.findings.map((f, index) => ({
-        analysis_id: job.analysisId,
-        category: f.category,
-        severity: f.severity,
-        title: f.title,
-        summary: f.summary,
-        explanation: f.explanation,
-        evidence: f.evidence,
-        affected_files: f.affectedFiles as unknown as Json,
-        confidence: f.confidence,
-        is_inference: f.isInference,
-        sort_order: index,
-      })),
-    );
-    if (error) {
-      await rethrowAfterCleanup(
-        admin,
-        job.analysisId,
-        new Error(`Failed to persist findings: ${error.message}`),
-      );
-    }
-
-    const { error: riskError } = await admin.from("risk_factors").insert(
-      result.risk.factors.map((f) => ({
-        analysis_id: job.analysisId,
-        category: f.category,
-        severity: f.severity,
-        score_contribution: f.scoreContribution,
-        title: f.title,
-        description: f.description,
-        source_file: f.sourceFile ?? null,
-        metadata: (f.metadata ?? {}) as Json,
-      })),
-    );
-    if (riskError) {
-      await rethrowAfterCleanup(
-        admin,
-        job.analysisId,
-        new Error(`Failed to persist risk factors: ${riskError.message}`),
-      );
-    }
-  }
-
-  if (result.affectedAreas.length > 0) {
-    const { error: areasError } = await admin.from("affected_areas").insert(
-      result.affectedAreas.map((a) => ({
-        analysis_id: job.analysisId,
-        file_path: a.filePath,
-        affected_area: a.affectedArea,
-        impact_type: a.impactType,
-        confidence: a.confidence,
-        explanation: a.explanation,
-      })),
-    );
-    if (areasError) {
-      await rethrowAfterCleanup(
-        admin,
-        job.analysisId,
-        new Error(`Failed to persist affected areas: ${areasError.message}`),
-      );
-    }
-  }
-
-  const { data: updated, error: updateError } = await admin
-    .from("analyses")
-    .update({
-      status: "completed",
-      completed_at: new Date().toISOString(),
-      duration_ms: durationMs,
-      summary: result.ai.summary,
-      overall_status: result.ai.overallStatus,
-      files_changed: result.deterministic.filesChanged,
-      lines_added: result.deterministic.linesAdded,
-      lines_deleted: result.deterministic.linesDeleted,
-      provider: result.ai.provider,
-      model: result.ai.model,
-      deterministic_result: result.deterministic as unknown as Json,
-      context_stats: buildPersistedContextStats({
-        contextStats: result.context.stats,
-        baseSha: result.baseSha,
-        headSha: result.headSha,
-        intentScope: result.intentScope,
-        decisionEngine: result.finalDecision,
-        impact: result.impact,
-      }) as unknown as Json,
-      error_message: null,
-      risk_score: result.risk.riskScore,
-      risk_classification: result.risk.riskClassification,
-      scope_score: result.intentScope.scopeScore,
-      scope_classification: result.intentScope.scopeClassificationDb,
-      impact_classification: result.finalDecision.impactClassification,
-      final_decision: result.finalDecision.finalDecision,
-    })
-    .eq("id", job.analysisId)
-    .eq("head_sha", job.headSha)
-    .select("id")
-    .maybeSingle();
-
-  if (updateError || !updated) {
-    await rethrowAfterCleanup(
-      admin,
-      job.analysisId,
-      new Error(
-        updateError
-          ? `Failed to finalize analysis: ${updateError.message}`
-          : "Failed to finalize analysis: no analysis row matched the id and head SHA",
-      ),
-    );
-  }
-
-  await admin.from("analysis_events").insert({
-    analysis_id: job.analysisId,
-    pull_request_id: job.pullRequestId,
-    event_type: "analysis_completed",
-    message: `Analysis completed with ${result.ai.findings.length} finding(s)`,
-    metadata: {
-      overall_status: result.ai.overallStatus,
-      findings: result.ai.findings.length,
-      duration_ms: durationMs,
-      head_sha: job.headSha,
-    },
-  });
 }
 
 // severity scoring lives in src/lib/analysis/risk (computeRiskFromFindings)
