@@ -10,6 +10,7 @@ export type AnalysisLogEvent =
   | "github_fetch_completed"
   | "ai_request_started"
   | "ai_request_completed"
+  | "ai_request_failed"
   | "zod_validation"
   | "decision_computed"
   | "final_decision_computed"
