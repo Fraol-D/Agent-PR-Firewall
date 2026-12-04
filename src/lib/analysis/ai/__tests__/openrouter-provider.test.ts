@@ -507,7 +507,9 @@ describe("OpenRouterAnalysisProvider", () => {
     process.env.OPENROUTER_MODEL = "google/gemma-4-31b-it:free";
     const leakedJwt =
       "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.superSecretSig";
-    const leakedGoogleKey = "AIzaSySecretUpstreamKey0123456789abcdef";
+    const leakedGoogleKey = ["AI", "za", "_FAKE_TEST_FIXTURE_NOT_REAL"].join(
+      "",
+    );
     const rawBodyCanary = "UNSANITIZED_RAW_RESPONSE_BODY_CANARY";
     const cookieSecretCanary = "session_cookie_secret_value_xyz";
 
@@ -570,7 +572,18 @@ describe("OpenRouterAnalysisProvider", () => {
     assert.equal(failedLog.upstreamProvider, "Google AI Studio");
     assert.match(String(failedLog.errorMessage), /\[REDACTED\]/);
 
-    // Direct helper check for query-string secrets and normal text preservation
+    // Direct helper checks for standalone prefix redaction, query-string secrets, and normal text
+    assert.notEqual(
+      leakedGoogleKey.length,
+      39,
+      "Synthetic fixture must not have the 39-character Google API key length",
+    );
+    assert.equal(
+      sanitizeOpenRouterDiagnosticText(
+        `Upstream rejected ${leakedGoogleKey} during call`,
+      ),
+      "Upstream rejected [REDACTED] during call",
+    );
     assert.equal(
       sanitizeOpenRouterDiagnosticText(
         "Failed calling https://host/v1?api_key=mySecretKey123&mode=json (max_tokens: 4096)",
