@@ -147,7 +147,7 @@ export async function runPullRequestAnalysis(
   const provider = createDefaultAiProvider();
   if (!provider.isConfigured()) {
     throw new Error(
-      "AI provider is not configured. Set OPENROUTER_API_KEY on the server (free model: cohere/north-mini-code:free). Optional: AI_PROVIDER=gemini with GEMINI_API_KEY.",
+      "AI provider is not configured. Set OPENROUTER_API_KEY and OPENROUTER_MODEL on the server.",
     );
   }
 

@@ -13,15 +13,17 @@ import type OpenAI from "openai";
 
 import {
   buildOpenRouterResponseFormat,
-  DEFAULT_OPENROUTER_MODEL,
+  JSON_OBJECT_ONLY_MODELS,
   OpenRouterAnalysisProvider,
   OpenRouterProviderError,
   sanitizeOpenRouterDiagnosticText,
+  STRUCTURED_OUTPUT_MODELS,
 } from "@/lib/analysis/ai/openrouter-provider";
 import type { AnalysisContext } from "@/lib/analysis/types";
 
 const FIXED_NOW_MS = 1_765_000_000_000;
 const TEST_API_KEY = "sk-or-v1-testkey998877665544332211secret";
+const TEST_MODEL = "meta/muse-ember-1.1:free";
 const FULL_HEAD_SHA = "deadbeef1234567890abcdef1234567890abcdef";
 
 function buildSampleContext(): AnalysisContext {
@@ -160,7 +162,7 @@ describe("OpenRouterAnalysisProvider", () => {
 
   beforeEach(() => {
     process.env.OPENROUTER_API_KEY = TEST_API_KEY;
-    delete process.env.OPENROUTER_MODEL;
+    process.env.OPENROUTER_MODEL = TEST_MODEL;
   });
 
   afterEach(() => {
@@ -592,30 +594,121 @@ describe("OpenRouterAnalysisProvider", () => {
     );
   });
 
-  test("uses response_format json_object for google/gemma-4-31b-it:free while preserving json_schema for other models", async () => {
-    // 1. Direct helper checks across model identifiers
-    assert.deepEqual(
-      buildOpenRouterResponseFormat("google/gemma-4-31b-it:free"),
-      { type: "json_object" },
+  test("isConfigured() requires both OPENROUTER_API_KEY and OPENROUTER_MODEL", async () => {
+    const { mockFetch, calls } = createMockFetch(() =>
+      jsonResponse(200, { choices: [] }),
     );
+    const provider = new OpenRouterAnalysisProvider({ fetch: mockFetch });
+
+    assert.equal(provider.isConfigured(), true);
+
+    delete process.env.OPENROUTER_MODEL;
+    assert.equal(provider.isConfigured(), false);
+    await assert.rejects(
+      () => provider.analyzePullRequest(buildSampleContext()),
+      /OPENROUTER_API_KEY and OPENROUTER_MODEL/,
+    );
+    assert.equal(calls.length, 0);
+
+    process.env.OPENROUTER_MODEL = "   ";
+    assert.equal(provider.isConfigured(), false);
+
+    process.env.OPENROUTER_MODEL = TEST_MODEL;
+    delete process.env.OPENROUTER_API_KEY;
+    assert.equal(provider.isConfigured(), false);
+
+    process.env.OPENROUTER_API_KEY = "   ";
+    assert.equal(provider.isConfigured(), false);
+  });
+
+  test("selects response_format per model class (json_schema only for STRUCTURED_OUTPUT_MODELS, json_object otherwise)", async () => {
+    // 1. Direct helper checks across all model classes
+    assert.deepEqual(
+      [...STRUCTURED_OUTPUT_MODELS].sort(),
+      [
+        "liquid/lfm-3-1.7b:free",
+        "meta/muse-ember-1.1:free",
+        "nvidia/nemotron-3.5-super-vl:free",
+        "particle-ai/particle-1:free",
+      ],
+    );
+    assert.deepEqual(
+      [...JSON_OBJECT_ONLY_MODELS].sort(),
+      [
+        "google/gemma-4-26b-a4b-it:free",
+        "google/gemma-4-31b-it:free",
+      ],
+    );
+
+    for (const model of STRUCTURED_OUTPUT_MODELS) {
+      const format = buildOpenRouterResponseFormat(model);
+      assert.equal(format.type, "json_schema");
+      if (format.type === "json_schema") {
+        assert.equal(format.json_schema.strict, true);
+        assert.equal(format.json_schema.name, "pr_analysis");
+      }
+    }
+    assert.equal(
+      buildOpenRouterResponseFormat("  META/MUSE-EMBER-1.1:FREE  ").type,
+      "json_schema",
+    );
+
+    for (const model of JSON_OBJECT_ONLY_MODELS) {
+      assert.deepEqual(buildOpenRouterResponseFormat(model), {
+        type: "json_object",
+      });
+    }
     assert.deepEqual(
       buildOpenRouterResponseFormat("  GOOGLE/GEMMA-4-31B-IT:FREE "),
       { type: "json_object" },
     );
 
-    const paidGemmaFormat = buildOpenRouterResponseFormat("google/gemma-4-31b-it");
-    assert.equal(paidGemmaFormat.type, "json_schema");
+    // Unlisted / unknown models default to json_object
+    assert.deepEqual(buildOpenRouterResponseFormat("google/gemma-4-31b-it"), {
+      type: "json_object",
+    });
+    assert.deepEqual(buildOpenRouterResponseFormat("unknown/model:free"), {
+      type: "json_object",
+    });
 
-    const defaultModelFormat = buildOpenRouterResponseFormat(
-      DEFAULT_OPENROUTER_MODEL,
+    // 2. End-to-end request construction check for a structured-output model
+    process.env.OPENROUTER_MODEL = "meta/muse-ember-1.1:free";
+    const { mockFetch: structuredFetch, calls: structuredCalls } =
+      createMockFetch(() =>
+        jsonResponse(200, {
+          choices: [
+            {
+              message: {
+                content: JSON.stringify({
+                  summary: "Checked session validation logic.",
+                  overallStatus: "no_significant_concerns",
+                  findings: [],
+                }),
+              },
+            },
+          ],
+        }),
+      );
+
+    const structuredProvider = new OpenRouterAnalysisProvider({
+      fetch: structuredFetch,
+    });
+    const structuredResult = await structuredProvider.analyzePullRequest(
+      buildSampleContext(),
     );
-    assert.equal(defaultModelFormat.type, "json_schema");
-    if (defaultModelFormat.type === "json_schema") {
-      assert.equal(defaultModelFormat.json_schema.strict, true);
-      assert.equal(defaultModelFormat.json_schema.name, "pr_analysis");
-    }
 
-    // 2. End-to-end request construction & normalization check for Gemma free
+    assert.equal(structuredCalls.length, 1);
+    assert.equal(
+      structuredCalls[0].bodyJson.model,
+      "meta/muse-ember-1.1:free",
+    );
+    assert.equal(
+      (structuredCalls[0].bodyJson.response_format as { type: string }).type,
+      "json_schema",
+    );
+    assert.equal(structuredResult.model, "meta/muse-ember-1.1:free");
+
+    // 3. End-to-end request construction & normalization check for Gemma free
     process.env.OPENROUTER_MODEL = "google/gemma-4-31b-it:free";
     const { mockFetch, calls } = createMockFetch(() =>
       jsonResponse(200, {

@@ -11,9 +11,6 @@ import { logAnalysis } from "@/lib/analysis/log";
 import type { AnalysisContext, AiAnalysisResult } from "@/lib/analysis/types";
 import { getAppUrl } from "@/lib/app-url";
 
-/** Exact free model required for $0 budget development. */
-export const DEFAULT_OPENROUTER_MODEL = "cohere/north-mini-code:free";
-
 const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
 
 /**
@@ -29,12 +26,27 @@ export const MAX_OPENROUTER_RETRY_AFTER_MS = 5_000;
 const DAILY_QUOTA_MIN_RESET_MS = 5 * 60 * 1000;
 
 /**
- * Verified models that support `response_format: { type: "json_object" }` on
- * OpenRouter's active endpoints without supporting strict `json_schema`
- * (`structured_outputs`). Other models retain their existing format so we do
- * not introduce unverified capability assumptions.
+ * Free OpenRouter models verified (2026-12-08 against
+ * https://openrouter.ai/api/v1/models) to support strict `json_schema`
+ * (`structured_outputs`).
  */
-const JSON_OBJECT_ONLY_MODELS = new Set(["google/gemma-4-31b-it:free"]);
+export const STRUCTURED_OUTPUT_MODELS = new Set([
+  "meta/muse-ember-1.1:free",
+  "liquid/lfm-3-1.7b:free",
+  "particle-ai/particle-1:free",
+  "nvidia/nemotron-3.5-super-vl:free",
+]);
+
+/**
+ * Free OpenRouter models verified (2026-12-08 against
+ * https://openrouter.ai/api/v1/models) to support `response_format`
+ * (`json_object`) without supporting strict `json_schema`
+ * (`structured_outputs`).
+ */
+export const JSON_OBJECT_ONLY_MODELS = new Set([
+  "google/gemma-4-31b-it:free",
+  "google/gemma-4-26b-a4b-it:free",
+]);
 
 /**
  * JSON Schema matching `aiAnalysisResponseSchema` for OpenRouter structured output.
@@ -185,30 +197,30 @@ export interface OpenRouterProviderOptions {
   onClientCreated?: (client: OpenAI) => void;
 }
 
-function getModel(): string {
-  return process.env.OPENROUTER_MODEL?.trim() || DEFAULT_OPENROUTER_MODEL;
+function getModel(): string | null {
+  return process.env.OPENROUTER_MODEL?.trim() || null;
 }
 
 /**
  * Select `response_format` for the configured OpenRouter model.
- * Uses `{ type: "json_object" }` for verified JSON-mode-only models such as
- * `google/gemma-4-31b-it:free`; preserves strict JSON Schema otherwise.
+ * Uses strict `json_schema` only for models in `STRUCTURED_OUTPUT_MODELS`;
+ * uses `{ type: "json_object" }` for everything else.
  */
 export function buildOpenRouterResponseFormat(
   model: string,
 ): OpenRouterResponseFormat {
   const normalized = model.trim().toLowerCase();
-  if (JSON_OBJECT_ONLY_MODELS.has(normalized)) {
-    return { type: "json_object" };
+  if (STRUCTURED_OUTPUT_MODELS.has(normalized)) {
+    return {
+      type: "json_schema",
+      json_schema: {
+        name: "pr_analysis",
+        strict: true,
+        schema: ANALYSIS_JSON_SCHEMA,
+      },
+    };
   }
-  return {
-    type: "json_schema",
-    json_schema: {
-      name: "pr_analysis",
-      strict: true,
-      schema: ANALYSIS_JSON_SCHEMA,
-    },
-  };
+  return { type: "json_object" };
 }
 
 function defaultSleep(ms: number): Promise<void> {
@@ -217,7 +229,7 @@ function defaultSleep(ms: number): Promise<void> {
 
 /**
  * OpenRouter provider (OpenAI-compatible).
- * Default free model: cohere/north-mini-code:free
+ * Requires both OPENROUTER_API_KEY and OPENROUTER_MODEL to be configured.
  * Server-side only — OPENROUTER_API_KEY must never reach the client.
  */
 export class OpenRouterAnalysisProvider implements AiAnalysisProvider {
@@ -229,21 +241,21 @@ export class OpenRouterAnalysisProvider implements AiAnalysisProvider {
   }
 
   isConfigured(): boolean {
-    return Boolean(process.env.OPENROUTER_API_KEY?.trim());
+    return Boolean(process.env.OPENROUTER_API_KEY?.trim() && getModel());
   }
 
   async analyzePullRequest(
     context: AnalysisContext,
   ): Promise<AiAnalysisResult> {
-    if (!this.isConfigured()) {
+    const model = getModel();
+    if (!this.isConfigured() || !model) {
       throw new Error(
-        "OPENROUTER_API_KEY is not configured. Get a free key at https://openrouter.ai/keys",
+        "OpenRouter is not configured. Set OPENROUTER_API_KEY and OPENROUTER_MODEL.",
       );
     }
 
     const now = this.options.now ?? Date.now;
     const sleep = this.options.sleep ?? defaultSleep;
-    const model = getModel();
     const responseFormat = buildOpenRouterResponseFormat(model);
 
     const client = new OpenAI({

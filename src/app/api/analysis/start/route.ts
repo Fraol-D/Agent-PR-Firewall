@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         error:
-          "AI provider is not configured. Set OPENROUTER_API_KEY in the server environment (free model cohere/north-mini-code:free).",
+          "AI provider is not configured. Set OPENROUTER_API_KEY and OPENROUTER_MODEL.",
       },
       { status: 503 },
     );

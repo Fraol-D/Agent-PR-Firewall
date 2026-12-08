@@ -6,7 +6,7 @@ export type AiProviderName = "openrouter" | "gemini";
 
 /**
  * Active provider selection.
- * Default: openrouter (free model cohere/north-mini-code:free).
+ * Default: openrouter (OPENROUTER_MODEL must be set explicitly; no default model).
  * Set AI_PROVIDER=gemini to use the Gemini implementation instead.
  * No paid fallbacks.
  */

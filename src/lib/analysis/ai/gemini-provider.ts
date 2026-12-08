@@ -9,31 +9,32 @@ import { aiAnalysisResponseSchema } from "@/lib/analysis/ai/schema";
 import type { AiAnalysisProvider } from "@/lib/analysis/ai/types";
 import type { AnalysisContext, AiAnalysisResult } from "@/lib/analysis/types";
 
+// Gemini path disabled by project policy unless explicitly enabled.
 /**
- * Free-tier-friendly default on Google AI Studio.
- * Override with GEMINI_MODEL if needed.
+ * No silent default model (gemini-2.0-flash was shut down 2026-06-01).
+ * Set GEMINI_MODEL explicitly if the Gemini path is enabled.
  * @see https://ai.google.dev/gemini-api/docs/models
  */
-const DEFAULT_MODEL =
-  process.env.GEMINI_MODEL?.trim() || "gemini-2.0-flash";
+const DEFAULT_MODEL = process.env.GEMINI_MODEL?.trim() || null;
 
 /**
- * Google Gemini provider (Google AI Studio free tier).
- * Server-side only — requires GEMINI_API_KEY.
+ * Google Gemini provider (Google AI Studio).
+ * Gemini path disabled by project policy unless explicitly enabled.
+ * Server-side only — requires GEMINI_API_KEY and GEMINI_MODEL.
  */
 export class GeminiAnalysisProvider implements AiAnalysisProvider {
   readonly name = "gemini";
 
   isConfigured(): boolean {
-    return Boolean(process.env.GEMINI_API_KEY?.trim());
+    return Boolean(process.env.GEMINI_API_KEY?.trim() && DEFAULT_MODEL);
   }
 
   async analyzePullRequest(
     context: AnalysisContext,
   ): Promise<AiAnalysisResult> {
-    if (!this.isConfigured()) {
+    if (!this.isConfigured() || !DEFAULT_MODEL) {
       throw new Error(
-        "GEMINI_API_KEY is not configured. Get a free key at https://aistudio.google.com/apikey",
+        "Gemini provider is not configured. Set GEMINI_API_KEY and GEMINI_MODEL.",
       );
     }
 
