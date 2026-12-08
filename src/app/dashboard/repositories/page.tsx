@@ -161,10 +161,9 @@ export default async function RepositoriesPage({
               ) : null}
               <div className="space-y-3 border-t border-border/60 pt-4">
                 <p className="text-sm text-muted-foreground">
-                  Already installed the App on GitHub but nothing shows here?
-                  Sync imports the existing installation (we detected this is
-                  the usual failure when Setup URL redirect does not return to
-                  the app).
+                  Sync refreshes repositories for installations already linked
+                  to your account. To link a new installation, use Connect
+                  repository.
                 </p>
                 <SyncInstallationsButton />
               </div>

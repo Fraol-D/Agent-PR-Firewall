@@ -1,7 +1,4 @@
-import {
-  createAppOctokit,
-  createInstallationOctokit,
-} from "@/lib/github/app-auth";
+import { createInstallationOctokit } from "@/lib/github/app-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { mapInstallation } from "@/services/mappers";
 import {
@@ -232,13 +229,132 @@ async function listAllInstallationRepositories(installationId: number) {
 }
 
 /**
- * Recovery path when GitHub install succeeded but Setup URL redirect did not
- * complete (common when Setup URL is missing/wrong). Lists App installations
- * and links matching ones to the signed-in user.
+ * Refreshes installation metadata and repositories for an installation already
+ * owned by the specified user. Rejects if the installation does not exist or
+ * belongs to a different user.
+ */
+export async function refreshOwnedInstallation(input: {
+  installationId: number;
+  userId: string;
+}): Promise<
+  ServiceResult<{
+    installation: GitHubInstallation;
+    repositoryCount: number;
+  }>
+> {
+  try {
+    const admin = createAdminClient();
+    const { data: existing, error: loadError } = await admin
+      .from("github_installations")
+      .select("id, installation_id, connected_by_user_id")
+      .eq("installation_id", input.installationId)
+      .maybeSingle();
+
+    if (loadError) {
+      console.error("refreshOwnedInstallation load:", loadError.message);
+      return {
+        ok: false,
+        error: "Failed to verify installation ownership",
+        code: "db_error",
+      };
+    }
+
+    if (!existing || existing.connected_by_user_id !== input.userId) {
+      return {
+        ok: false,
+        error: "Installation is not linked to your account",
+        code: "forbidden",
+      };
+    }
+
+    const octokit = createInstallationOctokit(input.installationId);
+
+    const { data: installation } =
+      await octokit.rest.apps.getInstallation({
+        installation_id: input.installationId,
+      });
+
+    const account = installation.account;
+    if (!account || !("login" in account)) {
+      return {
+        ok: false,
+        error: "Installation account could not be resolved",
+        code: "github_api",
+      };
+    }
+
+    const upserted = await upsertInstallationAdmin({
+      installationId: input.installationId,
+      accountLogin: account.login,
+      accountType: "type" in account ? String(account.type) : "User",
+      accountId: account.id,
+      status: installation.suspended_at ? "suspended" : "active",
+      suspendedAt: installation.suspended_at,
+      connectedByUserId: input.userId,
+      targetType: "type" in account ? String(account.type) : "User",
+      targetLogin: account.login,
+    });
+
+    if (!upserted.ok) {
+      return upserted;
+    }
+
+    const repos = await listAllInstallationRepositories(input.installationId);
+    let repositoryCount = 0;
+
+    for (const repo of repos) {
+      const [owner, name] = repo.full_name.split("/");
+      const result = await upsertRepositoryAdmin({
+        githubRepositoryId: repo.id,
+        owner: owner ?? repo.full_name,
+        name: name ?? repo.name,
+        fullName: repo.full_name,
+        defaultBranch: repo.default_branch,
+        installationDbId: upserted.data.id,
+        githubInstallationId: input.installationId,
+        connectedByUserId: input.userId,
+        htmlUrl: repo.html_url,
+        private: repo.private,
+        connectionStatus: "connected",
+        isActive: true,
+      });
+
+      if (result.ok) {
+        repositoryCount += 1;
+      } else {
+        console.error(
+          "refreshOwnedInstallation repo upsert failed:",
+          repo.full_name,
+          result.error,
+        );
+      }
+    }
+
+    return {
+      ok: true,
+      data: {
+        installation: upserted.data,
+        repositoryCount,
+      },
+    };
+  } catch (err) {
+    console.error("refreshOwnedInstallation:", err);
+    const message =
+      err instanceof Error ? err.message : "GitHub API request failed";
+    return {
+      ok: false,
+      error: message,
+      code: "github_api",
+    };
+  }
+}
+
+/**
+ * Refreshes repositories for GitHub App installations already linked to the
+ * signed-in user. Never discovers or claims unowned installations.
  */
 export async function syncInstallationsForUser(input: {
   userId: string;
-  githubUsername?: string | null;
 }): Promise<
   ServiceResult<{
     installationCount: number;
@@ -247,48 +363,44 @@ export async function syncInstallationsForUser(input: {
   }>
 > {
   try {
-    const appOctokit = createAppOctokit();
-    const installations = await appOctokit.paginate(
-      appOctokit.rest.apps.listInstallations,
-      { per_page: 100 },
-    );
+    const admin = createAdminClient();
+    const { data: ownedRows, error: queryError } = await admin
+      .from("github_installations")
+      .select("installation_id, account_login")
+      .eq("connected_by_user_id", input.userId)
+      .neq("status", "deleted");
 
-    if (installations.length === 0) {
+    if (queryError) {
+      console.error("syncInstallationsForUser query:", queryError.message);
       return {
         ok: false,
-        error:
-          "No GitHub App installations found. Install the App on a repository first.",
-        code: "no_installations",
+        error: "Failed to load linked installations",
+        code: "db_error",
       };
     }
 
-    const username = input.githubUsername?.toLowerCase() ?? null;
-    const candidates = username
-      ? installations.filter((inst) => {
-          const login =
-            inst.account && "login" in inst.account
-              ? String(inst.account.login).toLowerCase()
-              : "";
-          return login === username;
-        })
-      : installations;
-
-    // If username filter empties the list (org install, rename, etc.), fall back.
-    const targets = candidates.length > 0 ? candidates : installations;
+    if (!ownedRows || ownedRows.length === 0) {
+      return {
+        ok: false,
+        code: "no_owned_installations",
+        error:
+          "No GitHub App installations are linked to your account. Use Connect repository to install or re-authorize the App.",
+      };
+    }
 
     let repositoryCount = 0;
     const summary: Array<{ id: number; account: string; repos: number }> = [];
 
-    for (const inst of targets) {
-      const result = await completeInstallationSetup({
-        installationId: inst.id,
+    for (const row of ownedRows) {
+      const result = await refreshOwnedInstallation({
+        installationId: row.installation_id,
         userId: input.userId,
       });
 
       if (!result.ok) {
         console.error(
           "syncInstallationsForUser failed for",
-          inst.id,
+          row.installation_id,
           result.error,
         );
         continue;
@@ -296,11 +408,8 @@ export async function syncInstallationsForUser(input: {
 
       repositoryCount += result.data.repositoryCount;
       summary.push({
-        id: inst.id,
-        account:
-          inst.account && "login" in inst.account
-            ? String(inst.account.login)
-            : "unknown",
+        id: result.data.installation.installationId,
+        account: result.data.installation.accountLogin,
         repos: result.data.repositoryCount,
       });
     }

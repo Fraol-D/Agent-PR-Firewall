@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { getAuthUser, getCurrentUserProfile } from "@/lib/auth/session";
+import { getAuthUser } from "@/lib/auth/session";
 import {
   getGitHubAppMissingConfig,
   isGitHubAppConfigured,
@@ -10,8 +10,8 @@ import { syncInstallationsForUser } from "@/services/github-installations";
 
 /**
  * POST /api/github/sync
- * Links existing GitHub App installations to the signed-in user and imports repos.
- * Use when install succeeded on GitHub but Setup URL redirect never completed.
+ * Refreshes repositories for GitHub App installations already linked to the
+ * signed-in user.
  */
 export async function POST() {
   const user = await getAuthUser();
@@ -29,16 +29,15 @@ export async function POST() {
     );
   }
 
-  const profile = await getCurrentUserProfile();
   const result = await syncInstallationsForUser({
     userId: user.id,
-    githubUsername: profile?.username ?? null,
   });
 
   if (!result.ok) {
+    const status = result.code === "no_owned_installations" ? 404 : 400;
     return NextResponse.json(
       { error: result.error, code: result.code },
-      { status: 400 },
+      { status },
     );
   }
 
