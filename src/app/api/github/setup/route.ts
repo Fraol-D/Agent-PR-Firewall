@@ -3,11 +3,11 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getVerifiedGitHubUserId } from "@/lib/auth/github-identity";
 import { getAuthUser } from "@/lib/auth/session";
 import { createAppOctokit } from "@/lib/github/app-auth";
+import * as githubConfig from "@/lib/github/config";
 import {
-  getGitHubAppMissingConfig,
-  isGitHubAppConfigured,
-} from "@/lib/github/config";
-import { verifyInstallState } from "@/lib/github/install-state";
+  createVerifyState,
+  verifyInstallState,
+} from "@/lib/github/install-state";
 import { isAdminClientConfigured } from "@/lib/supabase/admin";
 import { completeInstallationSetup } from "@/services/github-installations";
 
@@ -29,8 +29,8 @@ export async function GET(request: NextRequest) {
     process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") ??
     new URL(request.url).origin;
 
-  if (!isGitHubAppConfigured() || !isAdminClientConfigured()) {
-    const missing = getGitHubAppMissingConfig().join(", ");
+  if (!githubConfig.isGitHubAppConfigured() || !isAdminClientConfigured()) {
+    const missing = githubConfig.getGitHubAppMissingConfig().join(", ");
     console.error("GitHub setup blocked; missing config:", missing);
     return NextResponse.redirect(
       `${base}/dashboard/repositories?error=github_app_not_configured&missing=${encodeURIComponent(missing)}`,
@@ -100,6 +100,23 @@ export async function GET(request: NextRequest) {
   }
 
   if (account.type === "Organization") {
+    const clientId =
+      typeof githubConfig.getGitHubAppClientId === "function"
+        ? githubConfig.getGitHubAppClientId()
+        : null;
+    const clientSecret =
+      typeof githubConfig.getGitHubAppClientSecret === "function"
+        ? githubConfig.getGitHubAppClientSecret()
+        : null;
+
+    if (clientId && clientSecret) {
+      const verifyState = createVerifyState(sessionUser.id, installationId);
+      const authorizeUrl = new URL("https://github.com/login/oauth/authorize");
+      authorizeUrl.searchParams.set("client_id", clientId);
+      authorizeUrl.searchParams.set("state", verifyState);
+      return NextResponse.redirect(authorizeUrl.toString());
+    }
+
     return NextResponse.redirect(
       `${base}/dashboard/repositories?error=org_install_requires_verification`,
     );

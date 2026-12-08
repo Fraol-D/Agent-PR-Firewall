@@ -42,6 +42,14 @@ export function getGitHubAppId(): string | null {
   return process.env.GITHUB_APP_ID?.trim() || null;
 }
 
+export function getGitHubAppClientId(): string | null {
+  return process.env.GITHUB_APP_CLIENT_ID?.trim() || null;
+}
+
+export function getGitHubAppClientSecret(): string | null {
+  return process.env.GITHUB_APP_CLIENT_SECRET?.trim() || null;
+}
+
 /**
  * Load and normalize the GitHub App private key for Octokit.
  * Prefer PATH locally; env PEM works for both local multiline and Vercel `\n` form.
