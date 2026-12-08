@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import dynamic from "next/dynamic";
 import {
   AlertTriangle,
   Check,
@@ -68,6 +69,14 @@ import type {
 } from "@/lib/analysis/types";
 import type { Decision } from "@/types/domain";
 import { cn } from "@/lib/utils";
+
+const ImpactGraph = dynamic(
+  () => import("@/components/dashboard/impact-graph").then((m) => m.ImpactGraph),
+  {
+    ssr: false,
+    loading: () => <div className="h-40 animate-pulse rounded-xl bg-muted/40" />,
+  },
+);
 
 interface AnalysisPanelProps {
   pullRequestId: string;
@@ -1019,6 +1028,20 @@ export function AnalysisPanel({
                 </ul>
               </section>
             ) : null}
+
+            <Card className="shadow-none">
+              <CardHeader>
+                <CardTitle className="text-sm font-semibold tracking-tight">
+                  Blast radius
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  Files that import the changed files (up to 3 hops)
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ImpactGraph graph={analysis.impactGraph ?? null} />
+              </CardContent>
+            </Card>
 
             <section
               aria-label="Analysis summary"
