@@ -227,9 +227,12 @@ export function AnalysisPanel({
   const [progressFailed, setProgressFailed] = useState(false);
   const [feedbackBusy, setFeedbackBusy] = useState(false);
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
-  const [feedbackPosted, setFeedbackPosted] = useState<{
-    commentUrl: string | null;
-    reused: boolean;
+  const [feedbackState, setFeedbackState] = useState<{
+    analysisId: string;
+    posted: {
+      commentUrl: string | null;
+      reused: boolean;
+    } | null;
   } | null>(null);
   const [overrideBusy, setOverrideBusy] = useState(false);
   const [overrideError, setOverrideError] = useState<string | null>(null);
@@ -284,28 +287,38 @@ export function AnalysisPanel({
     return body.analysis ?? null;
   }, []);
 
+  const feedbackPosted =
+    analysis?.id &&
+    analysis.status === "completed" &&
+    feedbackState?.analysisId === analysis.id
+      ? feedbackState.posted
+      : null;
+
   // Load prior feedback_posted status when a completed analysis is shown
   useEffect(() => {
     if (!analysis?.id || analysis.status !== "completed") {
-      setFeedbackPosted(null);
       return;
     }
+    const analysisId = analysis.id;
     let cancelled = false;
     void (async () => {
       try {
-        const res = await fetch(`/api/analysis/${analysis.id}/feedback`);
+        const res = await fetch(`/api/analysis/${analysisId}/feedback`);
         const body = (await res.json()) as {
           posted?: boolean;
           commentUrl?: string | null;
         };
         if (cancelled || !res.ok) return;
         if (body.posted) {
-          setFeedbackPosted({
-            commentUrl: body.commentUrl ?? null,
-            reused: true,
+          setFeedbackState({
+            analysisId,
+            posted: {
+              commentUrl: body.commentUrl ?? null,
+              reused: true,
+            },
           });
         } else {
-          setFeedbackPosted(null);
+          setFeedbackState({ analysisId, posted: null });
         }
       } catch {
         /* ignore status load errors */
@@ -318,10 +331,11 @@ export function AnalysisPanel({
 
   async function postFeedback(force: boolean) {
     if (!analysis?.id) return;
+    const analysisId = analysis.id;
     setFeedbackBusy(true);
     setFeedbackError(null);
     try {
-      const res = await fetch(`/api/analysis/${analysis.id}/feedback`, {
+      const res = await fetch(`/api/analysis/${analysisId}/feedback`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ force }),
@@ -336,9 +350,12 @@ export function AnalysisPanel({
       if (!res.ok) {
         throw new Error(body.error ?? "Failed to post feedback");
       }
-      setFeedbackPosted({
-        commentUrl: body.feedback?.commentUrl ?? null,
-        reused: Boolean(body.feedback?.reused),
+      setFeedbackState({
+        analysisId,
+        posted: {
+          commentUrl: body.feedback?.commentUrl ?? null,
+          reused: Boolean(body.feedback?.reused),
+        },
       });
     } catch (err) {
       setFeedbackError(

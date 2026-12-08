@@ -373,7 +373,7 @@ describe("impact graph persistence payload", () => {
       "keep-decision",
     );
 
-    const roundTrip = jsonClone(impactSummary.graph);
+    const roundTrip = jsonClone(impactSummary.graph as ImpactGraphData);
     const parsed = parsePersistedImpactGraph(roundTrip);
     assert.deepEqual(parsed, roundTrip);
     assert.ok(parsed);
@@ -702,7 +702,7 @@ describe("getAnalysisDetail impact graph hydration", () => {
     assert.equal(dependent?.category, "direct_dependent");
     assert.deepEqual(dependent?.depthByOrigin, { "src/a.ts": 1 });
     assert.equal(
-      detail.finalDecisionResult.reasons.some((reason) =>
+      detail.finalDecisionResult!.reasons.some((reason) =>
         reason.message.includes(impact.explanation),
       ),
       true,
@@ -755,7 +755,7 @@ describe("getAnalysisDetail impact graph hydration", () => {
     assert.equal(detail.affectedAreas.length, 1);
     assert.equal(detail.affectedAreas[0].filePath, "src/app/page.tsx");
     assert.equal(
-      detail.finalDecisionResult.reasons.some((reason) =>
+      detail.finalDecisionResult!.reasons.some((reason) =>
         reason.message.includes("FLAT_SUMMARY_ONLY"),
       ),
       true,
@@ -843,7 +843,7 @@ describe("getAnalysisDetail impact graph hydration", () => {
       assert.equal(detail.impactGraph, null, item.name);
       assert.equal(detail.impactClassification, impact.impactClassification, item.name);
       assert.equal(
-        detail.finalDecisionResult.reasons.some((reason) =>
+        detail.finalDecisionResult!.reasons.some((reason) =>
           reason.message.includes(impact.explanation),
         ),
         true,
@@ -1098,7 +1098,7 @@ describe("recordHumanOverride preserves the impact graph", () => {
     assert.equal(recorded.ok && recorded.data.override.actorUserId, USER_ID);
     assert.equal(
       recorded.ok && recorded.data.override.originalDecision,
-      before.finalDecisionResult.finalDecision,
+      before.finalDecisionResult!.finalDecision,
     );
 
     const stored = (
@@ -1122,7 +1122,7 @@ describe("recordHumanOverride preserves the impact graph", () => {
     assert.equal(stored.humanOverride.note, "Ship it");
     assert.equal(
       stored.humanOverride.originalDecision,
-      before.finalDecisionResult.finalDecision,
+      before.finalDecisionResult!.finalDecision,
     );
     assert.deepEqual(stored.impact.classification, (summaryBefore as { classification: unknown }).classification);
     assert.deepEqual(stored.impact.confidence, (summaryBefore as { confidence: unknown }).confidence);
@@ -1147,12 +1147,12 @@ describe("recordHumanOverride preserves the impact graph", () => {
     assert.equal(after.humanOverride?.actorUserId, USER_ID);
     assert.equal(
       after.humanOverride?.originalDecision,
-      before.finalDecisionResult.finalDecision,
+      before.finalDecisionResult!.finalDecision,
     );
     assert.equal(after.finalDecision, before.finalDecision);
     assert.equal(after.impactClassification, before.impactClassification);
     assert.equal(
-      after.finalDecisionResult.reasons.some((reason) =>
+      after.finalDecisionResult!.reasons.some((reason) =>
         reason.message.includes(impact.explanation),
       ),
       true,

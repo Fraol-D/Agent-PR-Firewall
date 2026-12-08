@@ -826,7 +826,9 @@ describe("installation access isolation", () => {
         const result = await syncPullRequestsForUser({ userId: USER_B });
         assert.equal(result.ok, true);
         if (!result.ok) {
-          assert.fail(`Expected ok result, got: ${result.error}`);
+          assert.fail(
+            `Expected ok result, got: ${String((result as { error?: unknown }).error)}`,
+          );
         }
         assert.equal(result.data.pullRequestCount, 0);
         assert.deepEqual(result.data.repositories, [
@@ -871,7 +873,9 @@ describe("installation access isolation", () => {
 
       assert.equal(result.ok, true);
       if (!result.ok) {
-        assert.fail(`Expected ok result, got: ${result.error}`);
+        assert.fail(
+          `Expected ok result, got: ${String((result as { error?: unknown }).error)}`,
+        );
       }
       assert.equal(result.data.pullRequestCount, 1);
       assert.deepEqual(result.data.repositories, [
@@ -891,7 +895,9 @@ describe("installation access isolation", () => {
 
       assert.equal(result.ok, true);
       if (!result.ok) {
-        assert.fail(`Expected ok result, got: ${result.error}`);
+        assert.fail(
+          `Expected ok result, got: ${String((result as { error?: unknown }).error)}`,
+        );
       }
       assert.equal(result.data.reused, false);
       assert.equal(orchestratorCalls.length, 1);

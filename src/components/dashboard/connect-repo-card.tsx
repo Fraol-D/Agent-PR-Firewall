@@ -10,13 +10,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  getGitHubAppInstallUrl,
-  isGitHubAppConfigured,
-} from "@/lib/github/config";
+import { isGitHubAppConfigured } from "@/lib/github/config";
 
 export function ConnectRepoCard() {
-  const installUrl = getGitHubAppInstallUrl();
   const configured = isGitHubAppConfigured();
 
   return (

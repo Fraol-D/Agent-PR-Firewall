@@ -1259,7 +1259,8 @@ describe("impact graph — architecture and efficiency regressions", () => {
 
     const parseCounts = new Map<string, number>();
     const origReplace = String.prototype.replace;
-    String.prototype.replace = function (
+    String.prototype.replace = (function (
+      this: string,
       pattern: string | RegExp,
       replacement: string | ((substring: string, ...args: unknown[]) => string),
     ): string {
@@ -1268,7 +1269,7 @@ describe("impact graph — architecture and efficiency regressions", () => {
         parseCounts.set(text, (parseCounts.get(text) ?? 0) + 1);
       }
       return origReplace.call(this, pattern as never, replacement as never);
-    };
+    }) as unknown as typeof String.prototype.replace;
 
     try {
       let iteratorCalls = 0;
@@ -1279,10 +1280,10 @@ describe("impact graph — architecture and efficiency regressions", () => {
         ["src/b.ts", srcB],
       ]);
       const origIterator = trackedFiles[Symbol.iterator].bind(trackedFiles);
-      trackedFiles[Symbol.iterator] = function* () {
+      trackedFiles[Symbol.iterator] = (function* () {
         iteratorCalls += 1;
         yield* origIterator();
-      };
+      }) as unknown as Map<string, string>[typeof Symbol.iterator];
 
       const result = await analyzeImpact({
         owner: "acme",
