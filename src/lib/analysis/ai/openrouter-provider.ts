@@ -9,6 +9,7 @@ import { aiAnalysisResponseSchema } from "@/lib/analysis/ai/schema";
 import type { AiAnalysisProvider } from "@/lib/analysis/ai/types";
 import { logAnalysis } from "@/lib/analysis/log";
 import type { AnalysisContext, AiAnalysisResult } from "@/lib/analysis/types";
+import { getAppUrl } from "@/lib/app-url";
 
 /** Exact free model required for $0 budget development. */
 export const DEFAULT_OPENROUTER_MODEL = "cohere/north-mini-code:free";
@@ -251,8 +252,7 @@ export class OpenRouterAnalysisProvider implements AiAnalysisProvider {
       maxRetries: 0,
       ...(this.options.fetch ? { fetch: this.options.fetch } : {}),
       defaultHeaders: {
-        "HTTP-Referer":
-          process.env.NEXT_PUBLIC_APP_URL?.trim() || "http://localhost:3000",
+        "HTTP-Referer": getAppUrl(),
         "X-Title": "Agent PR Firewall",
       },
     });

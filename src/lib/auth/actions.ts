@@ -3,10 +3,10 @@
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 
+import { getAppUrl } from "@/lib/app-url";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
-import { siteConfig } from "@/config/site";
 
-function getOrigin(headerList: Headers): string {
+function getOrigin(headerList: Headers): string | undefined {
   const origin = headerList.get("origin");
   if (origin) {
     return origin;
@@ -18,7 +18,7 @@ function getOrigin(headerList: Headers): string {
     return `${protocol}://${host}`;
   }
 
-  return siteConfig.url;
+  return undefined;
 }
 
 export async function signInWithGitHub(formData?: FormData) {
@@ -32,12 +32,12 @@ export async function signInWithGitHub(formData?: FormData) {
 
   const supabase = await createClient();
   const headerList = await headers();
-  const origin = getOrigin(headerList);
+  const originFromHeaders = getOrigin(headerList);
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "github",
     options: {
-      redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
+      redirectTo: `${getAppUrl(originFromHeaders)}/auth/callback?next=${encodeURIComponent(next)}`,
       scopes: "read:user user:email",
     },
   });

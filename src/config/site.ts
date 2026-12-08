@@ -6,7 +6,7 @@ export const siteConfig = {
   description:
     "Evidence-based pull request verification for autonomous coding agents.",
   tagline: "AI agents can write code. Veris checks what they actually changed.",
-  url: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
+  url: process.env.NEXT_PUBLIC_APP_URL ?? "",
   links: {
     github: "https://github.com/Fraol-D/Agent-PR-Firewall",
   },

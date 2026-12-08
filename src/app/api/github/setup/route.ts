@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { getAppUrl } from "@/lib/app-url";
 import { getVerifiedGitHubUserId } from "@/lib/auth/github-identity";
 import { getAuthUser } from "@/lib/auth/session";
 import { createAppOctokit } from "@/lib/github/app-auth";
@@ -25,9 +26,7 @@ export async function GET(request: NextRequest) {
   const setupAction = searchParams.get("setup_action");
   const state = searchParams.get("state");
 
-  const base =
-    process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") ??
-    new URL(request.url).origin;
+  const base = getAppUrl(new URL(request.url).origin);
 
   if (!githubConfig.isGitHubAppConfigured() || !isAdminClientConfigured()) {
     const missing = githubConfig.getGitHubAppMissingConfig().join(", ");

@@ -1,5 +1,6 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 
+import { getAppUrl } from "@/lib/app-url";
 import { getAuthUser } from "@/lib/auth/session";
 import {
   getGitHubAppInstallUrl,
@@ -12,11 +13,11 @@ import { createInstallState } from "@/lib/github/install-state";
  * Starts the GitHub App installation flow for the authenticated user.
  * GET /api/github/install
  */
-export async function GET() {
+export async function GET(request?: NextRequest) {
   const user = await getAuthUser();
   if (!user) {
     return NextResponse.redirect(
-      new URL("/login?next=/dashboard/repositories", getBaseUrl()),
+      new URL("/login?next=/dashboard/repositories", getBaseUrl(request)),
     );
   }
 
@@ -27,7 +28,7 @@ export async function GET() {
     return NextResponse.redirect(
       new URL(
         `/dashboard/repositories?error=github_app_not_configured&missing=${encodeURIComponent(missing)}`,
-        getBaseUrl(),
+        getBaseUrl(request),
       ),
     );
   }
@@ -39,7 +40,7 @@ export async function GET() {
     return NextResponse.redirect(
       new URL(
         "/dashboard/repositories?error=github_app_not_configured",
-        getBaseUrl(),
+        getBaseUrl(request),
       ),
     );
   }
@@ -47,6 +48,6 @@ export async function GET() {
   return NextResponse.redirect(installUrl);
 }
 
-function getBaseUrl(): string {
-  return process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") ?? "http://localhost:3000";
+function getBaseUrl(request?: NextRequest): string {
+  return getAppUrl(request ? new URL(request.url).origin : undefined);
 }

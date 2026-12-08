@@ -27,12 +27,7 @@ export const GITHUB_APP_WEBHOOK_EVENTS = [
   "pull_request",
 ] as const;
 
-export function getAppUrl(): string {
-  return (
-    process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") ??
-    "http://localhost:3000"
-  );
-}
+export { getAppUrl } from "@/lib/app-url";
 
 export function getGitHubAppSlug(): string | null {
   return process.env.GITHUB_APP_SLUG?.trim() || null;
