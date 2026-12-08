@@ -1,6 +1,12 @@
 import OpenAI from "openai";
 
 import {
+  AiProviderError,
+  type AiProviderErrorCategory,
+  isRetryableAiErrorCategory,
+  mapOpenRouterErrorCategory,
+} from "@/lib/analysis/ai/errors";
+import {
   ANALYSIS_SYSTEM_PROMPT,
   buildAnalysisUserPrompt,
 } from "@/lib/analysis/ai/prompts";
@@ -12,6 +18,15 @@ import type { AnalysisContext, AiAnalysisResult } from "@/lib/analysis/types";
 import { getAppUrl } from "@/lib/app-url";
 
 const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
+
+/** Per-request OpenAI SDK timeout (ms). */
+export const OPENROUTER_REQUEST_TIMEOUT_MS = 90_000;
+
+/** Total wall-clock deadline (ms) across all attempts and fallback models. */
+export const OPENROUTER_TOTAL_DEADLINE_MS = 240_000;
+
+/** Maximum extra attempts for retryable `timeout` and `upstream_5xx` failures. */
+export const MAX_OPENROUTER_RETRIES = 2;
 
 /**
  * Maximum application-level retries on transient 429s when the response
@@ -169,8 +184,7 @@ export interface OpenRouterErrorDiagnostics {
   errorCategory: OpenRouterErrorCategory;
 }
 
-export class OpenRouterProviderError extends Error {
-  readonly httpStatus: number | null;
+export class OpenRouterProviderError extends AiProviderError {
   readonly errorCategory: OpenRouterErrorCategory;
   readonly limitSource: OpenRouterRateLimitSource | null;
 
@@ -180,11 +194,17 @@ export class OpenRouterProviderError extends Error {
       httpStatus: number | null;
       errorCategory: OpenRouterErrorCategory;
       limitSource: OpenRouterRateLimitSource | null;
+      model?: string;
     },
   ) {
-    super(message);
+    const category = mapOpenRouterErrorCategory(meta.errorCategory);
+    super(message, {
+      category,
+      retryable: isRetryableAiErrorCategory(category),
+      model: meta.model ?? "",
+      httpStatus: meta.httpStatus,
+    });
     this.name = "OpenRouterProviderError";
-    this.httpStatus = meta.httpStatus;
     this.errorCategory = meta.errorCategory;
     this.limitSource = meta.limitSource;
   }
@@ -194,11 +214,40 @@ export interface OpenRouterProviderOptions {
   fetch?: typeof globalThis.fetch;
   now?: () => number;
   sleep?: (ms: number) => Promise<void>;
+  random?: () => number;
   onClientCreated?: (client: OpenAI) => void;
 }
 
 function getModel(): string | null {
   return process.env.OPENROUTER_MODEL?.trim() || null;
+}
+
+/**
+ * Parses `OPENROUTER_FALLBACK_MODELS` (comma-separated) and retains only
+ * models explicitly allowlisted in `STRUCTURED_OUTPUT_MODELS` or
+ * `JSON_OBJECT_ONLY_MODELS`, deduplicated against `primaryModel`.
+ */
+export function getAllowlistedFallbackModels(primaryModel: string): string[] {
+  const raw = process.env.OPENROUTER_FALLBACK_MODELS;
+  if (!raw?.trim()) return [];
+
+  const seen = new Set<string>([primaryModel.trim().toLowerCase()]);
+  const result: string[] = [];
+
+  for (const part of raw.split(",")) {
+    const normalized = part.trim().toLowerCase();
+    if (!normalized || seen.has(normalized)) continue;
+    if (
+      !STRUCTURED_OUTPUT_MODELS.has(normalized) &&
+      !JSON_OBJECT_ONLY_MODELS.has(normalized)
+    ) {
+      continue;
+    }
+    seen.add(normalized);
+    result.push(normalized);
+  }
+
+  return result;
 }
 
 /**
@@ -247,8 +296,8 @@ export class OpenRouterAnalysisProvider implements AiAnalysisProvider {
   async analyzePullRequest(
     context: AnalysisContext,
   ): Promise<AiAnalysisResult> {
-    const model = getModel();
-    if (!this.isConfigured() || !model) {
+    const primaryModel = getModel();
+    if (!this.isConfigured() || !primaryModel) {
       throw new Error(
         "OpenRouter is not configured. Set OPENROUTER_API_KEY and OPENROUTER_MODEL.",
       );
@@ -256,11 +305,12 @@ export class OpenRouterAnalysisProvider implements AiAnalysisProvider {
 
     const now = this.options.now ?? Date.now;
     const sleep = this.options.sleep ?? defaultSleep;
-    const responseFormat = buildOpenRouterResponseFormat(model);
+    const random = this.options.random ?? Math.random;
 
     const client = new OpenAI({
       apiKey: process.env.OPENROUTER_API_KEY,
       baseURL: OPENROUTER_BASE_URL,
+      timeout: OPENROUTER_REQUEST_TIMEOUT_MS,
       maxRetries: 0,
       ...(this.options.fetch ? { fetch: this.options.fetch } : {}),
       defaultHeaders: {
@@ -270,106 +320,264 @@ export class OpenRouterAnalysisProvider implements AiAnalysisProvider {
     });
     this.options.onClientCreated?.(client);
 
+    const candidateModels = [
+      primaryModel,
+      ...getAllowlistedFallbackModels(primaryModel),
+    ];
+    const userPrompt = buildAnalysisUserPrompt(context);
     const startedAt = now();
-    let content: string | null | undefined;
+    const deadlineAt = startedAt + OPENROUTER_TOTAL_DEADLINE_MS;
 
-    for (let attempt = 0; ; attempt += 1) {
-      try {
-        const response = await client.chat.completions.create({
-          model,
-          temperature: 0.2,
-          // Structured output or JSON mode per model capability; final output is still Zod-validated.
-          response_format: responseFormat,
-          messages: [
-            { role: "system", content: ANALYSIS_SYSTEM_PROMPT },
-            { role: "user", content: buildAnalysisUserPrompt(context) },
-          ],
-        });
+    let lastError: AiProviderError | null = null;
 
-        const inBandError = extractInBandOpenRouterError(response);
-        if (inBandError) {
-          throw inBandError;
+    for (
+      let modelIndex = 0;
+      modelIndex < candidateModels.length;
+      modelIndex += 1
+    ) {
+      const activeModel = candidateModels[modelIndex];
+      const hasNextFallback = modelIndex + 1 < candidateModels.length;
+      const responseFormat = buildOpenRouterResponseFormat(activeModel);
+
+      for (let attempt = 0; ; attempt += 1) {
+        const attemptStartedAt =
+          modelIndex === 0 && attempt === 0 ? startedAt : now();
+        const remainingBeforeAttemptMs = deadlineAt - attemptStartedAt;
+        if (remainingBeforeAttemptMs <= 0) {
+          throw (
+            lastError ??
+            new AiProviderError(
+              "OpenRouter request timed out. Retry analysis.",
+              {
+                category: "timeout",
+                retryable: true,
+                model: activeModel,
+                httpStatus: null,
+              },
+            )
+          );
         }
 
-        content = response.choices?.[0]?.message?.content;
-        break;
-      } catch (err) {
-        const currentNow = now();
-        const { error, diagnostics } = classifyOpenRouterError(err, currentNow);
-        const retryDelayMs = getBoundedRetryDelayMs(
-          diagnostics,
-          attempt,
-          currentNow,
+        const requestTimeoutMs = Math.min(
+          OPENROUTER_REQUEST_TIMEOUT_MS,
+          remainingBeforeAttemptMs,
         );
 
-        if (retryDelayMs !== null) {
-          await sleep(retryDelayMs);
-          continue;
+        let content: string | null | undefined;
+        try {
+          const requestOptions =
+            requestTimeoutMs < OPENROUTER_REQUEST_TIMEOUT_MS
+              ? { timeout: requestTimeoutMs }
+              : undefined;
+          const response = await client.chat.completions.create(
+            {
+              model: activeModel,
+              temperature: 0.2,
+              // Structured output or JSON mode per model capability; final output is still Zod-validated.
+              response_format: responseFormat,
+              messages: [
+                { role: "system", content: ANALYSIS_SYSTEM_PROMPT },
+                { role: "user", content: userPrompt },
+              ],
+            },
+            requestOptions,
+          );
+
+          const inBandError = extractInBandOpenRouterError(response);
+          if (inBandError) {
+            throw inBandError;
+          }
+
+          content = response.choices?.[0]?.message?.content;
+        } catch (err) {
+          const currentNow = now();
+          const attemptDurationMs = Math.max(0, currentNow - attemptStartedAt);
+          const { error, diagnostics } = classifyOpenRouterError(
+            err,
+            currentNow,
+            activeModel,
+          );
+          lastError = error;
+
+          logAnalysis(
+            "ai_request_failed",
+            {
+              headSha: context.commit.headSha,
+              provider: this.name,
+              model: activeModel,
+              attempt: attempt + 1,
+              attempts: attempt + 1,
+              retryAttempted: attempt > 0,
+              category: error.category,
+              durationMs: attemptDurationMs,
+              httpStatus: diagnostics.httpStatus,
+              requestId: diagnostics.requestId,
+              providerErrorCode: diagnostics.providerErrorCode,
+              upstreamProvider: diagnostics.upstreamProvider,
+              errorMessage: diagnostics.errorMessage,
+              retryAfter: diagnostics.retryAfter,
+              rateLimitLimit: diagnostics.rateLimitLimit,
+              rateLimitRemaining: diagnostics.rateLimitRemaining,
+              rateLimitReset: diagnostics.rateLimitReset,
+              limitSource: diagnostics.limitSource,
+              errorCategory: diagnostics.errorCategory,
+              ok: false,
+            },
+            "error",
+          );
+
+          const retryDelayMs = getRetryDelayMs(
+            error.category,
+            diagnostics,
+            attempt,
+            currentNow,
+            random,
+          );
+
+          if (retryDelayMs !== null) {
+            if (currentNow + retryDelayMs < deadlineAt) {
+              await sleep(retryDelayMs);
+              continue;
+            }
+            throw error;
+          }
+
+          const shouldFallback =
+            hasNextFallback &&
+            (error.category === "model_unavailable" ||
+              error.category === "upstream_5xx") &&
+            currentNow < deadlineAt;
+
+          if (shouldFallback) {
+            break;
+          }
+
+          throw error;
+        }
+
+        const attemptEndedAt = now();
+        const attemptDurationMs = Math.max(0, attemptEndedAt - attemptStartedAt);
+
+        if (!content?.trim()) {
+          const emptyErr = new AiProviderError(
+            "OpenRouter returned empty content",
+            {
+              category: "invalid_response",
+              retryable: false,
+              model: activeModel,
+              httpStatus: 200,
+            },
+          );
+          logAnalysis(
+            "ai_request_failed",
+            {
+              provider: this.name,
+              model: activeModel,
+              attempt: attempt + 1,
+              category: emptyErr.category,
+              httpStatus: 200,
+              durationMs: attemptDurationMs,
+            },
+            "error",
+          );
+          throw emptyErr;
+        }
+
+        // Reasoning models may wrap JSON; strip fences if present. Never surface reasoning.
+        let json: unknown;
+        try {
+          json = JSON.parse(stripCodeFences(content)) as unknown;
+        } catch {
+          const nonJsonErr = new AiProviderError(
+            "OpenRouter returned non-JSON content",
+            {
+              category: "invalid_response",
+              retryable: false,
+              model: activeModel,
+              httpStatus: 200,
+            },
+          );
+          logAnalysis(
+            "ai_request_failed",
+            {
+              provider: this.name,
+              model: activeModel,
+              attempt: attempt + 1,
+              category: nonJsonErr.category,
+              httpStatus: 200,
+              durationMs: attemptDurationMs,
+            },
+            "error",
+          );
+          throw nonJsonErr;
+        }
+
+        const parsed = aiAnalysisResponseSchema.safeParse(
+          normalizeAiAnalysisPayload(json),
+        );
+        if (!parsed.success) {
+          const schemaErr = new AiProviderError(
+            `AI response failed validation: ${parsed.error.issues
+              .slice(0, 3)
+              .map((i) => `${i.path.join(".") || "root"}: ${i.message}`)
+              .join("; ")}`,
+            {
+              category: "schema_mismatch",
+              retryable: false,
+              model: activeModel,
+              httpStatus: 200,
+            },
+          );
+          logAnalysis(
+            "ai_request_failed",
+            {
+              provider: this.name,
+              model: activeModel,
+              attempt: attempt + 1,
+              category: schemaErr.category,
+              httpStatus: 200,
+              durationMs: attemptDurationMs,
+            },
+            "error",
+          );
+          throw schemaErr;
         }
 
         logAnalysis(
-          "ai_request_failed",
+          "ai_request_completed",
           {
-            headSha: context.commit.headSha,
             provider: this.name,
-            model,
-            durationMs: Math.max(0, currentNow - startedAt),
-            attempts: attempt + 1,
-            retryAttempted: attempt > 0,
-            httpStatus: diagnostics.httpStatus,
-            requestId: diagnostics.requestId,
-            providerErrorCode: diagnostics.providerErrorCode,
-            upstreamProvider: diagnostics.upstreamProvider,
-            errorMessage: diagnostics.errorMessage,
-            retryAfter: diagnostics.retryAfter,
-            rateLimitLimit: diagnostics.rateLimitLimit,
-            rateLimitRemaining: diagnostics.rateLimitRemaining,
-            rateLimitReset: diagnostics.rateLimitReset,
-            limitSource: diagnostics.limitSource,
-            errorCategory: diagnostics.errorCategory,
-            ok: false,
+            model: activeModel,
+            attempt: attempt + 1,
+            category: null,
+            httpStatus: 200,
+            durationMs: attemptDurationMs,
           },
-          "error",
+          "info",
         );
 
-        throw error;
+        return {
+          summary: parsed.data.summary,
+          overallStatus: parsed.data.overallStatus,
+          findings: parsed.data.findings.map((f) => ({
+            ...f,
+            confidence: f.confidence,
+          })),
+          provider: this.name,
+          model: activeModel,
+        };
       }
     }
 
-    if (!content?.trim()) {
-      throw new Error("OpenRouter returned empty content");
-    }
-
-    // Reasoning models may wrap JSON; strip fences if present. Never surface reasoning.
-    let json: unknown;
-    try {
-      json = JSON.parse(stripCodeFences(content)) as unknown;
-    } catch {
-      throw new Error("OpenRouter returned non-JSON content");
-    }
-
-    const parsed = aiAnalysisResponseSchema.safeParse(
-      normalizeAiAnalysisPayload(json),
+    throw (
+      lastError ??
+      new AiProviderError("OpenRouter analysis failed", {
+        category: "invalid_response",
+        retryable: false,
+        model: primaryModel,
+        httpStatus: null,
+      })
     );
-    if (!parsed.success) {
-      throw new Error(
-        `AI response failed validation: ${parsed.error.issues
-          .slice(0, 3)
-          .map((i) => `${i.path.join(".") || "root"}: ${i.message}`)
-          .join("; ")}`,
-      );
-    }
-
-    return {
-      summary: parsed.data.summary,
-      overallStatus: parsed.data.overallStatus,
-      findings: parsed.data.findings.map((f) => ({
-        ...f,
-        confidence: f.confidence,
-      })),
-      provider: this.name,
-      model,
-    };
   }
 }
 
@@ -608,6 +816,39 @@ function getBoundedRetryDelayMs(
   return retryAfterMs;
 }
 
+function getRetryDelayMs(
+  category: AiProviderErrorCategory,
+  diagnostics: OpenRouterErrorDiagnostics,
+  attempt: number,
+  nowMs: number,
+  random: () => number,
+): number | null {
+  if (category === "rate_limited") {
+    return getBoundedRetryDelayMs(diagnostics, attempt, nowMs);
+  }
+
+  if (category !== "timeout" && category !== "upstream_5xx") {
+    return null;
+  }
+
+  if (attempt >= MAX_OPENROUTER_RETRIES) {
+    return null;
+  }
+
+  const retryAfterMs = parseRetryAfterMs(diagnostics.retryAfter, nowMs);
+  if (
+    retryAfterMs !== null &&
+    retryAfterMs > 0 &&
+    retryAfterMs <= MAX_OPENROUTER_RETRY_AFTER_MS
+  ) {
+    return retryAfterMs;
+  }
+
+  const baseDelayMs = Math.min(8_000, 1_000 * 2 ** attempt);
+  const jitterMs = Math.floor(Math.max(0, Math.min(0.999999, random())) * 251);
+  return baseDelayMs + jitterMs;
+}
+
 function classifyRateLimitSource(input: {
   upstreamProvider: string | null;
   metadataLimitSource: string | null;
@@ -745,12 +986,24 @@ export function extractOpenRouterErrorDiagnostics(
     typeof errorObj?.code === "number" ? errorObj.code : null;
   const effectiveStatus = httpStatus ?? numericProviderCode;
 
+  const errCause =
+    err instanceof Error
+      ? (err as Error & { cause?: unknown }).cause
+      : undefined;
+  const causeMessage =
+    errCause instanceof Error
+      ? sanitizeOpenRouterDiagnosticText(errCause.message, 240)
+      : null;
+
   const isTimeout =
     err instanceof OpenAI.APIConnectionTimeoutError ||
     err instanceof OpenAI.APIUserAbortError ||
+    errCause instanceof OpenAI.APIConnectionTimeoutError ||
+    errCause instanceof OpenAI.APIUserAbortError ||
     effectiveStatus === 408 ||
     (effectiveStatus === null &&
-      /timeout|timed out|etimedout|aborted/i.test(errorMessage ?? ""));
+      (/timeout|timed out|etimedout|aborted/i.test(errorMessage ?? "") ||
+        /timeout|timed out|etimedout|aborted/i.test(causeMessage ?? "")));
 
   if (isTimeout) {
     return {
@@ -939,6 +1192,7 @@ function formatWaitHintSeconds(
 export function classifyOpenRouterError(
   err: unknown,
   nowMs = Date.now(),
+  model = "",
 ): {
   error: OpenRouterProviderError;
   diagnostics: OpenRouterErrorDiagnostics;
@@ -948,6 +1202,7 @@ export function classifyOpenRouterError(
     httpStatus: diagnostics.httpStatus,
     errorCategory: diagnostics.errorCategory,
     limitSource: diagnostics.limitSource,
+    model,
   };
 
   switch (diagnostics.errorCategory) {
@@ -1069,6 +1324,7 @@ export function classifyOpenRouterError(
 export function normalizeOpenRouterError(
   err: unknown,
   nowMs = Date.now(),
+  model = "",
 ): OpenRouterProviderError {
-  return classifyOpenRouterError(err, nowMs).error;
+  return classifyOpenRouterError(err, nowMs, model).error;
 }

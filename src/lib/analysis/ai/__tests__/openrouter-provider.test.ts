@@ -11,9 +11,12 @@ import { afterEach, beforeEach, describe, test } from "node:test";
 
 import type OpenAI from "openai";
 
+import { AiProviderError } from "@/lib/analysis/ai/errors";
 import {
   buildOpenRouterResponseFormat,
   JSON_OBJECT_ONLY_MODELS,
+  OPENROUTER_REQUEST_TIMEOUT_MS,
+  OPENROUTER_TOTAL_DEADLINE_MS,
   OpenRouterAnalysisProvider,
   OpenRouterProviderError,
   sanitizeOpenRouterDiagnosticText,
@@ -159,10 +162,12 @@ function captureErrorLogs<T>(fn: () => Promise<T>): Promise<{
 describe("OpenRouterAnalysisProvider", () => {
   const savedApiKey = process.env.OPENROUTER_API_KEY;
   const savedModel = process.env.OPENROUTER_MODEL;
+  const savedFallbackModels = process.env.OPENROUTER_FALLBACK_MODELS;
 
   beforeEach(() => {
     process.env.OPENROUTER_API_KEY = TEST_API_KEY;
     process.env.OPENROUTER_MODEL = TEST_MODEL;
+    delete process.env.OPENROUTER_FALLBACK_MODELS;
   });
 
   afterEach(() => {
@@ -176,9 +181,14 @@ describe("OpenRouterAnalysisProvider", () => {
     } else {
       process.env.OPENROUTER_MODEL = savedModel;
     }
+    if (savedFallbackModels === undefined) {
+      delete process.env.OPENROUTER_FALLBACK_MODELS;
+    } else {
+      process.env.OPENROUTER_FALLBACK_MODELS = savedFallbackModels;
+    }
   });
 
-  test("disables OpenAI SDK automatic retries (maxRetries === 0)", async () => {
+  test("disables OpenAI SDK automatic retries (maxRetries === 0) and sets 90s timeout", async () => {
     let createdClient: OpenAI | null = null;
     const { mockFetch, calls } = createMockFetch(() =>
       jsonResponse(
@@ -188,9 +198,13 @@ describe("OpenRouterAnalysisProvider", () => {
       ),
     );
 
+    const sleepCalls: number[] = [];
     const provider = new OpenRouterAnalysisProvider({
       fetch: mockFetch,
       now: () => FIXED_NOW_MS,
+      sleep: async (ms) => {
+        sleepCalls.push(ms);
+      },
       onClientCreated: (client) => {
         createdClient = client;
       },
@@ -203,12 +217,21 @@ describe("OpenRouterAnalysisProvider", () => {
     assert.ok(createdClient, "Expected OpenAI client to be instantiated");
     assert.equal((createdClient as OpenAI).maxRetries, 0);
     assert.equal(
-      calls.length,
-      1,
-      "Expected exactly 1 HTTP request when SDK retries are disabled",
+      (createdClient as OpenAI).timeout,
+      OPENROUTER_REQUEST_TIMEOUT_MS,
     );
+    assert.equal(
+      calls.length,
+      3,
+      "Expected 1 initial attempt + 2 app-level retries on upstream_5xx",
+    );
+    assert.equal(sleepCalls.length, 2);
+    assert.ok(thrown instanceof AiProviderError);
     assert.ok(thrown instanceof OpenRouterProviderError);
     assert.equal(thrown.httpStatus, 500);
+    assert.equal(thrown.category, "upstream_5xx");
+    assert.equal(thrown.retryable, true);
+    assert.equal(thrown.model, TEST_MODEL);
     assert.equal(thrown.errorCategory, "upstream_error");
   });
 
@@ -476,6 +499,7 @@ describe("OpenRouterAnalysisProvider", () => {
     const provider = new OpenRouterAnalysisProvider({
       fetch: mockFetch,
       now: () => FIXED_NOW_MS,
+      sleep: async () => {},
     });
 
     const { thrown, parsedEvents } = await captureErrorLogs(() =>
@@ -543,6 +567,7 @@ describe("OpenRouterAnalysisProvider", () => {
     const provider = new OpenRouterAnalysisProvider({
       fetch: mockFetch,
       now: () => FIXED_NOW_MS,
+      sleep: async () => {},
     });
 
     const { thrown, lines, parsedEvents } = await captureErrorLogs(() =>
@@ -777,25 +802,45 @@ describe("OpenRouterAnalysisProvider", () => {
     // 1. Empty output
     await assert.rejects(
       () => runWithContent("   "),
-      /OpenRouter returned empty content/,
+      (err: unknown) =>
+        err instanceof AiProviderError &&
+        err.category === "invalid_response" &&
+        err.retryable === false &&
+        err.model === "google/gemma-4-31b-it:free" &&
+        /OpenRouter returned empty content/.test(err.message),
     );
 
     // 2. Truncated / malformed JSON
     await assert.rejects(
       () => runWithContent('{"summary": "unterminated'),
-      /OpenRouter returned non-JSON content/,
+      (err: unknown) =>
+        err instanceof AiProviderError &&
+        err.category === "invalid_response" &&
+        err.retryable === false &&
+        err.model === "google/gemma-4-31b-it:free" &&
+        /OpenRouter returned non-JSON content/.test(err.message),
     );
 
     // 3. Plain prose instead of JSON
     await assert.rejects(
       () => runWithContent("Here is a plain-text review without JSON."),
-      /OpenRouter returned non-JSON content/,
+      (err: unknown) =>
+        err instanceof AiProviderError &&
+        err.category === "invalid_response" &&
+        err.retryable === false &&
+        err.model === "google/gemma-4-31b-it:free" &&
+        /OpenRouter returned non-JSON content/.test(err.message),
     );
 
     // 4. Valid JSON, wrong top-level shape (array instead of object)
     await assert.rejects(
       () => runWithContent('[{"summary": "wrong root type"}]'),
-      /AI response failed validation:/,
+      (err: unknown) =>
+        err instanceof AiProviderError &&
+        err.category === "schema_mismatch" &&
+        err.retryable === false &&
+        err.model === "google/gemma-4-31b-it:free" &&
+        /AI response failed validation:/.test(err.message),
     );
 
     // 5. Valid JSON object violating Zod schema (empty required summary)
@@ -808,7 +853,12 @@ describe("OpenRouterAnalysisProvider", () => {
             findings: [],
           }),
         ),
-      /AI response failed validation:.*summary/,
+      (err: unknown) =>
+        err instanceof AiProviderError &&
+        err.category === "schema_mismatch" &&
+        err.retryable === false &&
+        err.model === "google/gemma-4-31b-it:free" &&
+        /AI response failed validation:.*summary/.test(err.message),
     );
 
     // 6. Valid JSON object violating finding item schema (empty required finding title)
@@ -833,7 +883,362 @@ describe("OpenRouterAnalysisProvider", () => {
             ],
           }),
         ),
-      /AI response failed validation:.*findings\.0\.title/,
+      (err: unknown) =>
+        err instanceof AiProviderError &&
+        err.category === "schema_mismatch" &&
+        err.retryable === false &&
+        err.model === "google/gemma-4-31b-it:free" &&
+        /AI response failed validation:.*findings\.0\.title/.test(err.message),
     );
+  });
+
+  test("retries after timeout and succeeds on subsequent attempt", async () => {
+    process.env.OPENROUTER_MODEL = "meta/muse-ember-1.1:free";
+
+    const validPayload = {
+      choices: [
+        {
+          message: {
+            content: JSON.stringify({
+              summary: "Recovered cleanly after transient timeout.",
+              overallStatus: "no_significant_concerns",
+              findings: [],
+            }),
+          },
+        },
+      ],
+    };
+
+    let currentTime = FIXED_NOW_MS;
+    const { mockFetch, calls } = createMockFetch((callIndex) => {
+      currentTime += 500;
+      if (callIndex === 0) {
+        const timeoutErr = new Error("Request timed out");
+        timeoutErr.name = "AbortError";
+        throw timeoutErr;
+      }
+      return jsonResponse(200, validPayload);
+    });
+
+    const sleepCalls: number[] = [];
+    const provider = new OpenRouterAnalysisProvider({
+      fetch: mockFetch,
+      now: () => currentTime,
+      sleep: async (ms) => {
+        sleepCalls.push(ms);
+        currentTime += ms;
+      },
+    });
+
+    const { result, parsedEvents } = await captureErrorLogs(() =>
+      provider.analyzePullRequest(buildSampleContext()),
+    );
+
+    assert.ok(result, "Expected analysis to succeed after timeout retry");
+    assert.equal(calls.length, 2);
+    assert.equal(sleepCalls.length, 1);
+    assert.ok(
+      sleepCalls[0] >= 1_000 && sleepCalls[0] <= 1_250,
+      `Expected backoff in [1000, 1250]ms, got ${sleepCalls[0]}`,
+    );
+    assert.equal(result.model, "meta/muse-ember-1.1:free");
+    assert.equal(result.overallStatus, "no_significant_concerns");
+
+    const failedLog = parsedEvents.find((e) => e.event === "ai_request_failed");
+    assert.ok(failedLog);
+    assert.equal(failedLog.provider, "openrouter");
+    assert.equal(failedLog.model, "meta/muse-ember-1.1:free");
+    assert.equal(failedLog.attempt, 1);
+    assert.equal(failedLog.category, "timeout");
+    assert.equal(failedLog.httpStatus, null);
+    assert.equal(typeof failedLog.durationMs, "number");
+  });
+
+  test("throws AiProviderError with upstream_5xx after 3 attempts on repeated 503s", async () => {
+    process.env.OPENROUTER_MODEL = "meta/muse-ember-1.1:free";
+
+    let currentTime = FIXED_NOW_MS;
+    const { mockFetch, calls } = createMockFetch(() => {
+      currentTime += 250;
+      return jsonResponse(503, {
+        error: { code: 503, message: "Upstream service temporarily unavailable" },
+      });
+    });
+
+    const sleepCalls: number[] = [];
+    const provider = new OpenRouterAnalysisProvider({
+      fetch: mockFetch,
+      now: () => currentTime,
+      sleep: async (ms) => {
+        sleepCalls.push(ms);
+        currentTime += ms;
+      },
+    });
+
+    const { thrown, parsedEvents } = await captureErrorLogs(() =>
+      provider.analyzePullRequest(buildSampleContext()),
+    );
+
+    assert.equal(calls.length, 3, "Expected 3 total attempts (1 + 2 retries)");
+    assert.equal(sleepCalls.length, 2);
+    assert.ok(
+      sleepCalls[0] >= 1_000 && sleepCalls[0] <= 1_250,
+      `Expected first backoff in [1000, 1250]ms, got ${sleepCalls[0]}`,
+    );
+    assert.ok(
+      sleepCalls[1] >= 2_000 && sleepCalls[1] <= 2_250,
+      `Expected second backoff in [2000, 2250]ms, got ${sleepCalls[1]}`,
+    );
+
+    assert.ok(thrown instanceof AiProviderError);
+    assert.equal(thrown.category, "upstream_5xx");
+    assert.equal(thrown.retryable, true);
+    assert.equal(thrown.model, "meta/muse-ember-1.1:free");
+    assert.equal(thrown.httpStatus, 503);
+
+    const failedLogs = parsedEvents.filter(
+      (e) => e.event === "ai_request_failed",
+    );
+    assert.equal(failedLogs.length, 3);
+    assert.deepEqual(
+      failedLogs.map((e) => e.attempt),
+      [1, 2, 3],
+    );
+    for (const log of failedLogs) {
+      assert.equal(log.provider, "openrouter");
+      assert.equal(log.model, "meta/muse-ember-1.1:free");
+      assert.equal(log.category, "upstream_5xx");
+      assert.equal(log.httpStatus, 503);
+      assert.equal(typeof log.durationMs, "number");
+    }
+  });
+
+  test("falls back to next allowlisted model with its response_format on model_unavailable", async () => {
+    process.env.OPENROUTER_MODEL = "meta/muse-ember-1.1:free";
+    process.env.OPENROUTER_FALLBACK_MODELS = "google/gemma-4-31b-it:free";
+
+    const validPayload = {
+      choices: [
+        {
+          message: {
+            content: JSON.stringify({
+              summary: "Analyzed via Gemma fallback model.",
+              overallStatus: "no_significant_concerns",
+              findings: [],
+            }),
+          },
+        },
+      ],
+    };
+
+    const { mockFetch, calls } = createMockFetch((callIndex) => {
+      if (callIndex === 0) {
+        return jsonResponse(404, {
+          error: {
+            code: 404,
+            message: "No endpoints found for meta/muse-ember-1.1:free",
+          },
+        });
+      }
+      return jsonResponse(200, validPayload);
+    });
+
+    const sleepCalls: number[] = [];
+    const provider = new OpenRouterAnalysisProvider({
+      fetch: mockFetch,
+      now: () => FIXED_NOW_MS,
+      sleep: async (ms) => {
+        sleepCalls.push(ms);
+      },
+    });
+
+    const { result } = await captureErrorLogs(() =>
+      provider.analyzePullRequest(buildSampleContext()),
+    );
+
+    assert.ok(result, "Expected fallback model to succeed");
+    assert.equal(calls.length, 2);
+    assert.deepEqual(
+      sleepCalls,
+      [],
+      "model_unavailable must move to fallback immediately without retrying same model",
+    );
+    assert.equal(calls[0].bodyJson.model, "meta/muse-ember-1.1:free");
+    assert.equal(
+      (calls[0].bodyJson.response_format as { type: string }).type,
+      "json_schema",
+    );
+    assert.equal(calls[1].bodyJson.model, "google/gemma-4-31b-it:free");
+    assert.deepEqual(calls[1].bodyJson.response_format, {
+      type: "json_object",
+    });
+    assert.equal(result.model, "google/gemma-4-31b-it:free");
+  });
+
+  test("skips non-allowlisted fallback models", async () => {
+    process.env.OPENROUTER_MODEL = "meta/muse-ember-1.1:free";
+    process.env.OPENROUTER_FALLBACK_MODELS =
+      "openai/gpt-4o, anthropic/claude-3.5-sonnet, google/gemma-4-26b-a4b-it:free";
+
+    const validPayload = {
+      choices: [
+        {
+          message: {
+            content: JSON.stringify({
+              summary: "Used allowlisted fallback only.",
+              overallStatus: "no_significant_concerns",
+              findings: [],
+            }),
+          },
+        },
+      ],
+    };
+
+    const { mockFetch, calls } = createMockFetch((callIndex) => {
+      if (callIndex === 0) {
+        return jsonResponse(404, {
+          error: {
+            code: 404,
+            message: "No endpoints found for meta/muse-ember-1.1:free",
+          },
+        });
+      }
+      return jsonResponse(200, validPayload);
+    });
+
+    const provider = new OpenRouterAnalysisProvider({
+      fetch: mockFetch,
+      now: () => FIXED_NOW_MS,
+      sleep: async () => {},
+    });
+
+    const { result } = await captureErrorLogs(() =>
+      provider.analyzePullRequest(buildSampleContext()),
+    );
+
+    assert.ok(result);
+    assert.equal(calls.length, 2);
+    assert.deepEqual(
+      calls.map((c) => c.bodyJson.model),
+      ["meta/muse-ember-1.1:free", "google/gemma-4-26b-a4b-it:free"],
+    );
+    assert.deepEqual(calls[1].bodyJson.response_format, {
+      type: "json_object",
+    });
+    assert.equal(result.model, "google/gemma-4-26b-a4b-it:free");
+
+    // When only non-allowlisted fallbacks are configured, fail with model_unavailable without calling them
+    process.env.OPENROUTER_FALLBACK_MODELS = "openai/gpt-4o, paid/model";
+    const { mockFetch: onlyInvalidFetch, calls: onlyInvalidCalls } =
+      createMockFetch(() =>
+        jsonResponse(404, {
+          error: {
+            code: 404,
+            message: "No endpoints found for meta/muse-ember-1.1:free",
+          },
+        }),
+      );
+
+    const providerOnlyInvalid = new OpenRouterAnalysisProvider({
+      fetch: onlyInvalidFetch,
+      now: () => FIXED_NOW_MS,
+      sleep: async () => {},
+    });
+
+    const { thrown } = await captureErrorLogs(() =>
+      providerOnlyInvalid.analyzePullRequest(buildSampleContext()),
+    );
+
+    assert.equal(onlyInvalidCalls.length, 1);
+    assert.ok(thrown instanceof AiProviderError);
+    assert.equal(thrown.category, "model_unavailable");
+    assert.equal(thrown.model, "meta/muse-ember-1.1:free");
+  });
+
+  test("falls back after exhausted upstream_5xx and stops when 240s deadline would be exceeded", async () => {
+    // Sub-case A: exhausted 503s on primary move to allowlisted fallback with json_schema
+    process.env.OPENROUTER_MODEL = "google/gemma-4-31b-it:free";
+    process.env.OPENROUTER_FALLBACK_MODELS =
+      "nvidia/nemotron-3.5-super-vl:free";
+
+    const validPayload = {
+      choices: [
+        {
+          message: {
+            content: JSON.stringify({
+              summary: "Succeeded on structured fallback after primary 503s.",
+              overallStatus: "no_significant_concerns",
+              findings: [],
+            }),
+          },
+        },
+      ],
+    };
+
+    const { mockFetch: fallbackFetch, calls: fallbackCalls } = createMockFetch(
+      (callIndex) => {
+        if (callIndex < 3) {
+          return jsonResponse(503, {
+            error: { code: 503, message: "Upstream temporarily overloaded" },
+          });
+        }
+        return jsonResponse(200, validPayload);
+      },
+    );
+
+    const providerFallback = new OpenRouterAnalysisProvider({
+      fetch: fallbackFetch,
+      now: () => FIXED_NOW_MS,
+      sleep: async () => {},
+    });
+
+    const { result } = await captureErrorLogs(() =>
+      providerFallback.analyzePullRequest(buildSampleContext()),
+    );
+
+    assert.ok(result);
+    assert.equal(fallbackCalls.length, 4);
+    assert.equal(
+      fallbackCalls[3].bodyJson.model,
+      "nvidia/nemotron-3.5-super-vl:free",
+    );
+    assert.equal(
+      (fallbackCalls[3].bodyJson.response_format as { type: string }).type,
+      "json_schema",
+    );
+    assert.equal(result.model, "nvidia/nemotron-3.5-super-vl:free");
+
+    // Sub-case B: stop retrying when backoff would exceed the 240s total deadline
+    process.env.OPENROUTER_MODEL = "meta/muse-ember-1.1:free";
+    delete process.env.OPENROUTER_FALLBACK_MODELS;
+
+    let clock = FIXED_NOW_MS;
+    const { mockFetch: deadlineFetch, calls: deadlineCalls } = createMockFetch(
+      () => {
+        clock = FIXED_NOW_MS + OPENROUTER_TOTAL_DEADLINE_MS - 500;
+        return jsonResponse(503, {
+          error: { code: 503, message: "Upstream temporarily overloaded" },
+        });
+      },
+    );
+
+    const deadlineSleeps: number[] = [];
+    const providerDeadline = new OpenRouterAnalysisProvider({
+      fetch: deadlineFetch,
+      now: () => clock,
+      sleep: async (ms) => {
+        deadlineSleeps.push(ms);
+        clock += ms;
+      },
+    });
+
+    const { thrown } = await captureErrorLogs(() =>
+      providerDeadline.analyzePullRequest(buildSampleContext()),
+    );
+
+    assert.equal(deadlineCalls.length, 1);
+    assert.deepEqual(deadlineSleeps, []);
+    assert.ok(thrown instanceof AiProviderError);
+    assert.equal(thrown.category, "upstream_5xx");
   });
 });
