@@ -12,6 +12,8 @@ const tables = {
   analysis_events: [],
   risk_factors: [],
   tasks: [],
+  github_installations: [],
+  repositories: [],
 };
 
 const control = {
@@ -100,6 +102,7 @@ function matches(row, filters) {
   return filters.every((filter) => {
     const value = row[filter.column];
     if (filter.op === "in") return filter.value.includes(value);
+    if (filter.op === "neq") return value !== filter.value;
     return value === filter.value;
   });
 }
@@ -110,6 +113,7 @@ class Query {
     this.filters = [];
     this.operation = "select";
     this.payload = null;
+    this.onConflict = null;
     this.orderBy = null;
     this.limitCount = null;
     this.returning = false;
@@ -124,6 +128,11 @@ class Query {
 
   eq(column, value) {
     this.filters.push({ op: "eq", column, value });
+    return this;
+  }
+
+  neq(column, value) {
+    this.filters.push({ op: "neq", column, value });
     return this;
   }
 
@@ -154,6 +163,13 @@ class Query {
     return this;
   }
 
+  upsert(payload, options = {}) {
+    this.operation = "upsert";
+    this.payload = payload;
+    this.onConflict = options?.onConflict ?? null;
+    return this;
+  }
+
   delete() {
     this.operation = "delete";
     return this;
@@ -180,6 +196,53 @@ class Query {
 
   #run(single) {
     const rows = this.#rows();
+    if (this.operation === "upsert") {
+      mutations.push({ op: "upsert", table: this.table });
+      const incoming = Array.isArray(this.payload) ? this.payload : [this.payload];
+      const conflictColumns = this.onConflict
+        ? this.onConflict
+            .split(",")
+            .map((column) => column.trim())
+            .filter(Boolean)
+        : [];
+      const upserted = [];
+      for (const row of incoming) {
+        const copy = clone(row);
+        const existing =
+          conflictColumns.length > 0
+            ? rows.find((candidate) =>
+                conflictColumns.every((column) => candidate[column] === copy[column]),
+              )
+            : null;
+        if (existing) {
+          Object.assign(existing, copy);
+          upserted.push(clone(existing));
+        } else {
+          if (!copy.id) {
+            if (this.table === "analyses") {
+              copy.id = `analysis-${rows.length + 1}`;
+            } else if (this.table === "github_installations") {
+              copy.id = `installation-${rows.length + 1}`;
+            } else if (this.table === "repositories") {
+              copy.id = `repository-${rows.length + 1}`;
+            }
+          }
+          if (!copy.created_at && copy.updated_at) {
+            copy.created_at = copy.updated_at;
+          }
+          rows.push(copy);
+          upserted.push(clone(copy));
+        }
+      }
+      if (!this.returning) {
+        return { data: null, error: null };
+      }
+      if (single) {
+        return { data: upserted[0] ?? null, error: null };
+      }
+      return { data: upserted, error: null };
+    }
+
     if (this.operation === "insert") {
       const incoming = Array.isArray(this.payload) ? this.payload : [this.payload];
       const inserted = [];

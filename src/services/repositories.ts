@@ -183,12 +183,13 @@ export interface UpsertRepositoryInput {
   defaultBranch?: string;
   installationDbId: string | null;
   githubInstallationId: number;
-  connectedByUserId: string;
+  connectedByUserId?: string;
   htmlUrl?: string | null;
   private?: boolean;
   connectionStatus?: RepositoryConnectionStatus;
   connectionError?: string | null;
   isActive?: boolean;
+  allowOwnerTransfer?: boolean;
 }
 
 /** Admin upsert used by webhooks and setup callback. */
@@ -198,6 +199,48 @@ export async function upsertRepositoryAdmin(
   try {
     const admin = createAdminClient();
     const now = new Date().toISOString();
+    const allowOwnerTransfer = input.allowOwnerTransfer ?? false;
+
+    const { data: existing, error: existingError } = await admin
+      .from("repositories")
+      .select("connected_by_user_id")
+      .eq("github_repository_id", input.githubRepositoryId)
+      .maybeSingle();
+
+    if (existingError) {
+      console.error("upsertRepositoryAdmin lookup:", existingError.message);
+      return {
+        ok: false,
+        error: "Failed to persist repository",
+        code: "db_error",
+      };
+    }
+
+    if (
+      existing?.connected_by_user_id != null &&
+      typeof input.connectedByUserId === "string" &&
+      input.connectedByUserId !== existing.connected_by_user_id &&
+      !allowOwnerTransfer
+    ) {
+      return {
+        ok: false,
+        error: "Repository is linked to another account",
+        code: "owned_by_other_user",
+      };
+    }
+
+    const connectedByUserId =
+      input.connectedByUserId === undefined
+        ? existing?.connected_by_user_id
+        : input.connectedByUserId;
+
+    if (!connectedByUserId) {
+      return {
+        ok: false,
+        error: "Repository owner is required",
+        code: "invalid_input",
+      };
+    }
 
     const payload: TablesInsert<"repositories"> = {
       github_repository_id: input.githubRepositoryId,
@@ -207,7 +250,7 @@ export async function upsertRepositoryAdmin(
       default_branch: input.defaultBranch ?? "main",
       installation_id: input.installationDbId,
       github_installation_id: input.githubInstallationId,
-      connected_by_user_id: input.connectedByUserId,
+      connected_by_user_id: connectedByUserId,
       html_url: input.htmlUrl ?? `https://github.com/${input.fullName}`,
       private: input.private ?? true,
       connection_status: input.connectionStatus ?? "connected",

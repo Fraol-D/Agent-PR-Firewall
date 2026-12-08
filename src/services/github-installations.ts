@@ -18,10 +18,40 @@ export async function upsertInstallationAdmin(input: {
   connectedByUserId?: string | null;
   targetType?: string | null;
   targetLogin?: string | null;
+  allowOwnerTransfer?: boolean;
 }): Promise<ServiceResult<GitHubInstallation>> {
   try {
     const admin = createAdminClient();
     const now = new Date().toISOString();
+    const allowOwnerTransfer = input.allowOwnerTransfer ?? false;
+
+    const { data: existing, error: existingError } = await admin
+      .from("github_installations")
+      .select("connected_by_user_id")
+      .eq("installation_id", input.installationId)
+      .maybeSingle();
+
+    if (existingError) {
+      console.error("upsertInstallationAdmin lookup:", existingError.message);
+      return {
+        ok: false,
+        error: "Failed to persist installation",
+        code: "db_error",
+      };
+    }
+
+    if (
+      existing?.connected_by_user_id != null &&
+      typeof input.connectedByUserId === "string" &&
+      input.connectedByUserId !== existing.connected_by_user_id &&
+      !allowOwnerTransfer
+    ) {
+      return {
+        ok: false,
+        error: "Installation is linked to another account",
+        code: "owned_by_other_user",
+      };
+    }
 
     const payload: TablesInsert<"github_installations"> = {
       installation_id: input.installationId,
@@ -30,24 +60,14 @@ export async function upsertInstallationAdmin(input: {
       account_id: input.accountId,
       status: input.status ?? "active",
       suspended_at: input.suspendedAt ?? null,
-      connected_by_user_id: input.connectedByUserId ?? null,
+      connected_by_user_id:
+        input.connectedByUserId === undefined
+          ? (existing?.connected_by_user_id ?? null)
+          : input.connectedByUserId,
       target_type: input.targetType ?? input.accountType,
       target_login: input.targetLogin ?? input.accountLogin,
       updated_at: now,
     };
-
-    // Preserve existing connected_by_user_id if not provided
-    if (input.connectedByUserId === undefined) {
-      const { data: existing } = await admin
-        .from("github_installations")
-        .select("connected_by_user_id")
-        .eq("installation_id", input.installationId)
-        .maybeSingle();
-
-      if (existing?.connected_by_user_id) {
-        payload.connected_by_user_id = existing.connected_by_user_id;
-      }
-    }
 
     const { data, error } = await admin
       .from("github_installations")
@@ -103,6 +123,7 @@ export async function completeInstallationSetup(input: {
   ServiceResult<{
     installation: GitHubInstallation;
     repositoryCount: number;
+    skippedOwnedByOtherUserCount: number;
   }>
 > {
   try {
@@ -140,6 +161,7 @@ export async function completeInstallationSetup(input: {
 
     const repos = await listAllInstallationRepositories(input.installationId);
     let repositoryCount = 0;
+    let skippedOwnedByOtherUserCount = 0;
 
     for (const repo of repos) {
       const [owner, name] = repo.full_name.split("/");
@@ -160,6 +182,12 @@ export async function completeInstallationSetup(input: {
 
       if (result.ok) {
         repositoryCount += 1;
+      } else if (result.code === "owned_by_other_user") {
+        skippedOwnedByOtherUserCount += 1;
+        console.warn(
+          "completeInstallationSetup skipped repository owned by another user:",
+          repo.full_name,
+        );
       } else {
         console.error(
           "completeInstallationSetup repo upsert failed:",
@@ -174,6 +202,7 @@ export async function completeInstallationSetup(input: {
       data: {
         installation: upserted.data,
         repositoryCount,
+        skippedOwnedByOtherUserCount,
       },
     };
   } catch (err) {
