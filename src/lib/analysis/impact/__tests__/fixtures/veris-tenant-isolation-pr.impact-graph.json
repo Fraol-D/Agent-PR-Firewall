@@ -1,0 +1,1378 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "src/components/layout/user-menu.tsx",
+      "path": "src/components/layout/user-menu.tsx",
+      "previousPath": null,
+      "label": "user-menu.tsx",
+      "directory": "src/components/layout",
+      "category": "changed",
+      "analysisStatus": "analyzed",
+      "depth": 0,
+      "depthByOrigin": {},
+      "area": "UI Components",
+      "isRoute": false,
+      "originChangedFiles": [],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0,
+      "fileCategory": "frontend",
+      "changeType": "modified",
+      "additions": 3,
+      "deletions": 1
+    },
+    {
+      "id": "src/lib/supabase/admin.ts",
+      "path": "src/lib/supabase/admin.ts",
+      "previousPath": null,
+      "label": "admin.ts",
+      "directory": "src/lib/supabase",
+      "category": "changed",
+      "analysisStatus": "analyzed",
+      "depth": 0,
+      "depthByOrigin": {},
+      "area": "Database",
+      "isRoute": false,
+      "originChangedFiles": [],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0,
+      "fileCategory": "database",
+      "changeType": "modified",
+      "additions": 5,
+      "deletions": 1
+    },
+    {
+      "id": "src/services/github-installations.ts",
+      "path": "src/services/github-installations.ts",
+      "previousPath": null,
+      "label": "github-installations.ts",
+      "directory": "src/services",
+      "category": "changed",
+      "analysisStatus": "analyzed",
+      "depth": 0,
+      "depthByOrigin": {
+        "src/lib/supabase/admin.ts": 1
+      },
+      "area": "Backend",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0,
+      "fileCategory": "backend",
+      "changeType": "modified",
+      "additions": 60,
+      "deletions": 30
+    },
+    {
+      "id": "src/app/api/analysis/[id]/feedback/route.ts",
+      "path": "src/app/api/analysis/[id]/feedback/route.ts",
+      "previousPath": null,
+      "label": "route.ts",
+      "directory": "src/app/api/analysis/[id]/feedback",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/lib/supabase/admin.ts": 1
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/api/analysis/[id]/override/route.ts",
+      "path": "src/app/api/analysis/[id]/override/route.ts",
+      "previousPath": null,
+      "label": "route.ts",
+      "directory": "src/app/api/analysis/[id]/override",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/lib/supabase/admin.ts": 1
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/api/analysis/start/route.ts",
+      "path": "src/app/api/analysis/start/route.ts",
+      "previousPath": null,
+      "label": "route.ts",
+      "directory": "src/app/api/analysis/start",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/lib/supabase/admin.ts": 1
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/api/github/setup/route.ts",
+      "path": "src/app/api/github/setup/route.ts",
+      "previousPath": null,
+      "label": "route.ts",
+      "directory": "src/app/api/github/setup",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/lib/supabase/admin.ts": 1,
+        "src/services/github-installations.ts": 1
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/lib/supabase/admin.ts",
+        "src/services/github-installations.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/api/github/sync-pull-requests/route.ts",
+      "path": "src/app/api/github/sync-pull-requests/route.ts",
+      "previousPath": null,
+      "label": "route.ts",
+      "directory": "src/app/api/github/sync-pull-requests",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/lib/supabase/admin.ts": 1
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/api/github/sync/route.ts",
+      "path": "src/app/api/github/sync/route.ts",
+      "previousPath": null,
+      "label": "route.ts",
+      "directory": "src/app/api/github/sync",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/lib/supabase/admin.ts": 1,
+        "src/services/github-installations.ts": 1
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/lib/supabase/admin.ts",
+        "src/services/github-installations.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/api/github/webhooks/route.ts",
+      "path": "src/app/api/github/webhooks/route.ts",
+      "previousPath": null,
+      "label": "route.ts",
+      "directory": "src/app/api/github/webhooks",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/lib/supabase/admin.ts": 1,
+        "src/services/github-installations.ts": 2
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/lib/supabase/admin.ts",
+        "src/services/github-installations.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/dashboard/repositories/page.tsx",
+      "path": "src/app/dashboard/repositories/page.tsx",
+      "previousPath": null,
+      "label": "page.tsx",
+      "directory": "src/app/dashboard/repositories",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/lib/supabase/admin.ts": 1
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/dashboard/settings/page.tsx",
+      "path": "src/app/dashboard/settings/page.tsx",
+      "previousPath": null,
+      "label": "page.tsx",
+      "directory": "src/app/dashboard/settings",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/lib/supabase/admin.ts": 1
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/components/layout/dashboard-header.tsx",
+      "path": "src/components/layout/dashboard-header.tsx",
+      "previousPath": null,
+      "label": "dashboard-header.tsx",
+      "directory": "src/components/layout",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/components/layout/user-menu.tsx": 1
+      },
+      "area": "UI Components",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/components/layout/user-menu.tsx"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/components/layout/site-header.tsx",
+      "path": "src/components/layout/site-header.tsx",
+      "previousPath": null,
+      "label": "site-header.tsx",
+      "directory": "src/components/layout",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/components/layout/user-menu.tsx": 1
+      },
+      "area": "UI Components",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/components/layout/user-menu.tsx"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/services/analyses.ts",
+      "path": "src/services/analyses.ts",
+      "previousPath": null,
+      "label": "analyses.ts",
+      "directory": "src/services",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/lib/supabase/admin.ts": 1
+      },
+      "area": "Backend",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/services/checks.ts",
+      "path": "src/services/checks.ts",
+      "previousPath": null,
+      "label": "checks.ts",
+      "directory": "src/services",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/lib/supabase/admin.ts": 1
+      },
+      "area": "Backend",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/services/feedback.ts",
+      "path": "src/services/feedback.ts",
+      "previousPath": null,
+      "label": "feedback.ts",
+      "directory": "src/services",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/lib/supabase/admin.ts": 1
+      },
+      "area": "Backend",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/services/github-events.ts",
+      "path": "src/services/github-events.ts",
+      "previousPath": null,
+      "label": "github-events.ts",
+      "directory": "src/services",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/lib/supabase/admin.ts": 1,
+        "src/services/github-installations.ts": 1
+      },
+      "area": "Backend",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/lib/supabase/admin.ts",
+        "src/services/github-installations.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/services/overrides.ts",
+      "path": "src/services/overrides.ts",
+      "previousPath": null,
+      "label": "overrides.ts",
+      "directory": "src/services",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/lib/supabase/admin.ts": 1
+      },
+      "area": "Backend",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/services/pull-requests.ts",
+      "path": "src/services/pull-requests.ts",
+      "previousPath": null,
+      "label": "pull-requests.ts",
+      "directory": "src/services",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/lib/supabase/admin.ts": 1
+      },
+      "area": "Backend",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/services/repositories.ts",
+      "path": "src/services/repositories.ts",
+      "previousPath": null,
+      "label": "repositories.ts",
+      "directory": "src/services",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/lib/supabase/admin.ts": 1
+      },
+      "area": "Backend",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/api/analysis/[id]/route.ts",
+      "path": "src/app/api/analysis/[id]/route.ts",
+      "previousPath": null,
+      "label": "route.ts",
+      "directory": "src/app/api/analysis/[id]",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/lib/supabase/admin.ts": 2
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/dashboard/layout.tsx",
+      "path": "src/app/dashboard/layout.tsx",
+      "previousPath": null,
+      "label": "layout.tsx",
+      "directory": "src/app/dashboard",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/components/layout/user-menu.tsx": 2
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/components/layout/user-menu.tsx"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/dashboard/page.tsx",
+      "path": "src/app/dashboard/page.tsx",
+      "previousPath": null,
+      "label": "page.tsx",
+      "directory": "src/app/dashboard",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/lib/supabase/admin.ts": 2
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/dashboard/pull-requests/[id]/page.tsx",
+      "path": "src/app/dashboard/pull-requests/[id]/page.tsx",
+      "previousPath": null,
+      "label": "page.tsx",
+      "directory": "src/app/dashboard/pull-requests/[id]",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/lib/supabase/admin.ts": 2
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/dashboard/pull-requests/page.tsx",
+      "path": "src/app/dashboard/pull-requests/page.tsx",
+      "previousPath": null,
+      "label": "page.tsx",
+      "directory": "src/app/dashboard/pull-requests",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/lib/supabase/admin.ts": 2
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/page.tsx",
+      "path": "src/app/page.tsx",
+      "previousPath": null,
+      "label": "page.tsx",
+      "directory": "src/app",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/components/layout/user-menu.tsx": 2
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/components/layout/user-menu.tsx"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    }
+  ],
+  "edges": [
+    {
+      "id": "src/components/layout/dashboard-header.tsx->src/app/dashboard/layout.tsx",
+      "from": "src/components/layout/dashboard-header.tsx",
+      "to": "src/app/dashboard/layout.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/components/layout/user-menu.tsx"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/components/layout/site-header.tsx->src/app/page.tsx",
+      "from": "src/components/layout/site-header.tsx",
+      "to": "src/app/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/components/layout/user-menu.tsx"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/components/layout/user-menu.tsx->src/components/layout/dashboard-header.tsx",
+      "from": "src/components/layout/user-menu.tsx",
+      "to": "src/components/layout/dashboard-header.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/components/layout/user-menu.tsx"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/components/layout/user-menu.tsx->src/components/layout/site-header.tsx",
+      "from": "src/components/layout/user-menu.tsx",
+      "to": "src/components/layout/site-header.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/components/layout/user-menu.tsx"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/supabase/admin.ts->src/app/api/analysis/[id]/feedback/route.ts",
+      "from": "src/lib/supabase/admin.ts",
+      "to": "src/app/api/analysis/[id]/feedback/route.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/supabase/admin.ts->src/app/api/analysis/[id]/override/route.ts",
+      "from": "src/lib/supabase/admin.ts",
+      "to": "src/app/api/analysis/[id]/override/route.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/supabase/admin.ts->src/app/api/analysis/start/route.ts",
+      "from": "src/lib/supabase/admin.ts",
+      "to": "src/app/api/analysis/start/route.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/supabase/admin.ts->src/app/api/github/setup/route.ts",
+      "from": "src/lib/supabase/admin.ts",
+      "to": "src/app/api/github/setup/route.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/supabase/admin.ts->src/app/api/github/sync-pull-requests/route.ts",
+      "from": "src/lib/supabase/admin.ts",
+      "to": "src/app/api/github/sync-pull-requests/route.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/supabase/admin.ts->src/app/api/github/sync/route.ts",
+      "from": "src/lib/supabase/admin.ts",
+      "to": "src/app/api/github/sync/route.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/supabase/admin.ts->src/app/api/github/webhooks/route.ts",
+      "from": "src/lib/supabase/admin.ts",
+      "to": "src/app/api/github/webhooks/route.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/supabase/admin.ts->src/app/dashboard/repositories/page.tsx",
+      "from": "src/lib/supabase/admin.ts",
+      "to": "src/app/dashboard/repositories/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/supabase/admin.ts->src/app/dashboard/settings/page.tsx",
+      "from": "src/lib/supabase/admin.ts",
+      "to": "src/app/dashboard/settings/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/supabase/admin.ts->src/services/analyses.ts",
+      "from": "src/lib/supabase/admin.ts",
+      "to": "src/services/analyses.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/supabase/admin.ts->src/services/checks.ts",
+      "from": "src/lib/supabase/admin.ts",
+      "to": "src/services/checks.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/supabase/admin.ts->src/services/feedback.ts",
+      "from": "src/lib/supabase/admin.ts",
+      "to": "src/services/feedback.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/supabase/admin.ts->src/services/github-events.ts",
+      "from": "src/lib/supabase/admin.ts",
+      "to": "src/services/github-events.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/supabase/admin.ts->src/services/github-installations.ts",
+      "from": "src/lib/supabase/admin.ts",
+      "to": "src/services/github-installations.ts",
+      "structuralRole": "changed_to_changed",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/supabase/admin.ts->src/services/overrides.ts",
+      "from": "src/lib/supabase/admin.ts",
+      "to": "src/services/overrides.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/supabase/admin.ts->src/services/pull-requests.ts",
+      "from": "src/lib/supabase/admin.ts",
+      "to": "src/services/pull-requests.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/supabase/admin.ts->src/services/repositories.ts",
+      "from": "src/lib/supabase/admin.ts",
+      "to": "src/services/repositories.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/analyses.ts->src/app/api/analysis/[id]/route.ts",
+      "from": "src/services/analyses.ts",
+      "to": "src/app/api/analysis/[id]/route.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/analyses.ts->src/app/api/analysis/start/route.ts",
+      "from": "src/services/analyses.ts",
+      "to": "src/app/api/analysis/start/route.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/analyses.ts->src/app/api/github/webhooks/route.ts",
+      "from": "src/services/analyses.ts",
+      "to": "src/app/api/github/webhooks/route.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/analyses.ts->src/app/dashboard/page.tsx",
+      "from": "src/services/analyses.ts",
+      "to": "src/app/dashboard/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/analyses.ts->src/app/dashboard/pull-requests/[id]/page.tsx",
+      "from": "src/services/analyses.ts",
+      "to": "src/app/dashboard/pull-requests/[id]/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/analyses.ts->src/services/feedback.ts",
+      "from": "src/services/analyses.ts",
+      "to": "src/services/feedback.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/analyses.ts->src/services/overrides.ts",
+      "from": "src/services/analyses.ts",
+      "to": "src/services/overrides.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/checks.ts->src/services/analyses.ts",
+      "from": "src/services/checks.ts",
+      "to": "src/services/analyses.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/checks.ts->src/services/overrides.ts",
+      "from": "src/services/checks.ts",
+      "to": "src/services/overrides.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/feedback.ts->src/app/api/analysis/[id]/feedback/route.ts",
+      "from": "src/services/feedback.ts",
+      "to": "src/app/api/analysis/[id]/feedback/route.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/github-events.ts->src/app/api/github/webhooks/route.ts",
+      "from": "src/services/github-events.ts",
+      "to": "src/app/api/github/webhooks/route.ts",
+      "structuralRole": "multi_origin",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/services/github-installations.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/github-installations.ts->src/app/api/github/setup/route.ts",
+      "from": "src/services/github-installations.ts",
+      "to": "src/app/api/github/setup/route.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/services/github-installations.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/github-installations.ts->src/app/api/github/sync/route.ts",
+      "from": "src/services/github-installations.ts",
+      "to": "src/app/api/github/sync/route.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/services/github-installations.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/github-installations.ts->src/services/github-events.ts",
+      "from": "src/services/github-installations.ts",
+      "to": "src/services/github-events.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/services/github-installations.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/overrides.ts->src/app/api/analysis/[id]/override/route.ts",
+      "from": "src/services/overrides.ts",
+      "to": "src/app/api/analysis/[id]/override/route.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/pull-requests.ts->src/app/api/github/sync-pull-requests/route.ts",
+      "from": "src/services/pull-requests.ts",
+      "to": "src/app/api/github/sync-pull-requests/route.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/pull-requests.ts->src/app/dashboard/page.tsx",
+      "from": "src/services/pull-requests.ts",
+      "to": "src/app/dashboard/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/pull-requests.ts->src/app/dashboard/pull-requests/[id]/page.tsx",
+      "from": "src/services/pull-requests.ts",
+      "to": "src/app/dashboard/pull-requests/[id]/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/pull-requests.ts->src/app/dashboard/pull-requests/page.tsx",
+      "from": "src/services/pull-requests.ts",
+      "to": "src/app/dashboard/pull-requests/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/pull-requests.ts->src/services/github-events.ts",
+      "from": "src/services/pull-requests.ts",
+      "to": "src/services/github-events.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/repositories.ts->src/app/dashboard/page.tsx",
+      "from": "src/services/repositories.ts",
+      "to": "src/app/dashboard/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/repositories.ts->src/app/dashboard/pull-requests/page.tsx",
+      "from": "src/services/repositories.ts",
+      "to": "src/app/dashboard/pull-requests/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/lib/supabase/admin.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/repositories.ts->src/app/dashboard/repositories/page.tsx",
+      "from": "src/services/repositories.ts",
+      "to": "src/app/dashboard/repositories/page.tsx",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/repositories.ts->src/services/github-events.ts",
+      "from": "src/services/repositories.ts",
+      "to": "src/services/github-events.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/repositories.ts->src/services/github-installations.ts",
+      "from": "src/services/repositories.ts",
+      "to": "src/services/github-installations.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": true,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    }
+  ],
+  "metadata": {
+    "maxDepth": 3,
+    "maxEdges": 1000,
+    "scannedFileCount": 120,
+    "treeFileCount": null,
+    "changedFileCount": 3,
+    "changedSourceNodeCount": 3,
+    "unmappedChangedFiles": [],
+    "directDependentNodeCount": 18,
+    "indirectDependentNodeCount": 6,
+    "eligibleEdgeCount": 46,
+    "cycleGroupCount": 0,
+    "cyclesTruncated": false,
+    "cycleGroups": [],
+    "truncatedFileScan": false,
+    "fetchErrorCount": 0,
+    "edgesTruncated": false,
+    "omittedEdgesTotal": 0,
+    "provenanceTruncated": false
+  }
+}
