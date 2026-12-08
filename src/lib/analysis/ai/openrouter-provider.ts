@@ -6,6 +6,7 @@ import {
   isRetryableAiErrorCategory,
   mapOpenRouterErrorCategory,
 } from "@/lib/analysis/ai/errors";
+import { aiResultIsEnglish } from "@/lib/analysis/ai/language";
 import {
   ANALYSIS_SYSTEM_PROMPT,
   buildAnalysisUserPrompt,
@@ -18,6 +19,9 @@ import type { AnalysisContext, AiAnalysisResult } from "@/lib/analysis/types";
 import { getAppUrl } from "@/lib/app-url";
 
 const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
+
+const NON_ENGLISH_RETRY_PROMPT =
+  "Your previous answer was not in English. Respond again with the same JSON schema, in English only.";
 
 /** Per-request OpenAI SDK timeout (ms). */
 export const OPENROUTER_REQUEST_TIMEOUT_MS = 90_000;
@@ -458,89 +462,142 @@ export class OpenRouterAnalysisProvider implements AiAnalysisProvider {
         const attemptEndedAt = now();
         const attemptDurationMs = Math.max(0, attemptEndedAt - attemptStartedAt);
 
-        if (!content?.trim()) {
-          const emptyErr = new AiProviderError(
-            "OpenRouter returned empty content",
-            {
-              category: "invalid_response",
-              retryable: false,
-              model: activeModel,
-              httpStatus: 200,
-            },
-          );
-          logAnalysis(
-            "ai_request_failed",
-            {
-              provider: this.name,
-              model: activeModel,
-              attempt: attempt + 1,
-              category: emptyErr.category,
-              httpStatus: 200,
-              durationMs: attemptDurationMs,
-            },
-            "error",
-          );
-          throw emptyErr;
-        }
+        const validated = parseAndValidateOpenRouterContent(content, {
+          provider: this.name,
+          model: activeModel,
+          attempt: attempt + 1,
+          durationMs: attemptDurationMs,
+        });
 
-        // Reasoning models may wrap JSON; strip fences if present. Never surface reasoning.
-        let json: unknown;
-        try {
-          json = JSON.parse(stripCodeFences(content)) as unknown;
-        } catch {
-          const nonJsonErr = new AiProviderError(
-            "OpenRouter returned non-JSON content",
-            {
-              category: "invalid_response",
-              retryable: false,
-              model: activeModel,
-              httpStatus: 200,
-            },
-          );
-          logAnalysis(
-            "ai_request_failed",
-            {
-              provider: this.name,
-              model: activeModel,
-              attempt: attempt + 1,
-              category: nonJsonErr.category,
-              httpStatus: 200,
-              durationMs: attemptDurationMs,
-            },
-            "error",
-          );
-          throw nonJsonErr;
-        }
+        let finalData = validated.data;
+        let finalDurationMs = attemptDurationMs;
 
-        const parsed = aiAnalysisResponseSchema.safeParse(
-          normalizeAiAnalysisPayload(json),
-        );
-        if (!parsed.success) {
-          const schemaErr = new AiProviderError(
-            `AI response failed validation: ${parsed.error.issues
-              .slice(0, 3)
-              .map((i) => `${i.path.join(".") || "root"}: ${i.message}`)
-              .join("; ")}`,
-            {
-              category: "schema_mismatch",
-              retryable: false,
-              model: activeModel,
-              httpStatus: 200,
-            },
+        if (!aiResultIsEnglish(finalData)) {
+          const retryStartedAt = now();
+          const remainingBeforeRetryMs = deadlineAt - retryStartedAt;
+          if (remainingBeforeRetryMs <= 0) {
+            throw new AiProviderError(
+              "OpenRouter request timed out. Retry analysis.",
+              {
+                category: "timeout",
+                retryable: true,
+                model: activeModel,
+                httpStatus: null,
+              },
+            );
+          }
+
+          const retryRequestTimeoutMs = Math.min(
+            OPENROUTER_REQUEST_TIMEOUT_MS,
+            remainingBeforeRetryMs,
           );
-          logAnalysis(
-            "ai_request_failed",
+          const retryRequestOptions =
+            retryRequestTimeoutMs < OPENROUTER_REQUEST_TIMEOUT_MS
+              ? { timeout: retryRequestTimeoutMs }
+              : undefined;
+
+          let retryContent: string | null | undefined;
+          try {
+            const retryResponse = await client.chat.completions.create(
+              {
+                model: activeModel,
+                temperature: 0.2,
+                // Structured output or JSON mode per model capability; final output is still Zod-validated.
+                response_format: responseFormat,
+                messages: [
+                  { role: "system", content: ANALYSIS_SYSTEM_PROMPT },
+                  { role: "user", content: userPrompt },
+                  { role: "assistant", content: validated.content },
+                  { role: "user", content: NON_ENGLISH_RETRY_PROMPT },
+                ],
+              },
+              retryRequestOptions,
+            );
+
+            const retryInBandError = extractInBandOpenRouterError(retryResponse);
+            if (retryInBandError) {
+              throw retryInBandError;
+            }
+
+            retryContent = retryResponse.choices?.[0]?.message?.content;
+          } catch (err) {
+            const currentNow = now();
+            const retryDurationMs = Math.max(0, currentNow - retryStartedAt);
+            const { error, diagnostics } = classifyOpenRouterError(
+              err,
+              currentNow,
+              activeModel,
+            );
+
+            logAnalysis(
+              "ai_request_failed",
+              {
+                headSha: context.commit.headSha,
+                provider: this.name,
+                model: activeModel,
+                attempt: attempt + 1,
+                attempts: attempt + 1,
+                retryAttempted: true,
+                category: error.category,
+                durationMs: retryDurationMs,
+                httpStatus: diagnostics.httpStatus,
+                requestId: diagnostics.requestId,
+                providerErrorCode: diagnostics.providerErrorCode,
+                upstreamProvider: diagnostics.upstreamProvider,
+                errorMessage: diagnostics.errorMessage,
+                retryAfter: diagnostics.retryAfter,
+                rateLimitLimit: diagnostics.rateLimitLimit,
+                rateLimitRemaining: diagnostics.rateLimitRemaining,
+                rateLimitReset: diagnostics.rateLimitReset,
+                limitSource: diagnostics.limitSource,
+                errorCategory: diagnostics.errorCategory,
+                ok: false,
+              },
+              "error",
+            );
+
+            throw error;
+          }
+
+          const retryEndedAt = now();
+          finalDurationMs = Math.max(0, retryEndedAt - retryStartedAt);
+
+          const retryValidated = parseAndValidateOpenRouterContent(
+            retryContent,
             {
               provider: this.name,
               model: activeModel,
               attempt: attempt + 1,
-              category: schemaErr.category,
-              httpStatus: 200,
-              durationMs: attemptDurationMs,
+              durationMs: finalDurationMs,
             },
-            "error",
           );
-          throw schemaErr;
+
+          if (!aiResultIsEnglish(retryValidated.data)) {
+            const nonEnglishErr = new AiProviderError(
+              "AI response was not in English",
+              {
+                category: "non_english",
+                retryable: false,
+                model: activeModel,
+                httpStatus: 200,
+              },
+            );
+            logAnalysis(
+              "ai_request_failed",
+              {
+                provider: this.name,
+                model: activeModel,
+                attempt: attempt + 1,
+                category: nonEnglishErr.category,
+                httpStatus: 200,
+                durationMs: finalDurationMs,
+              },
+              "error",
+            );
+            throw nonEnglishErr;
+          }
+
+          finalData = retryValidated.data;
         }
 
         logAnalysis(
@@ -551,15 +608,15 @@ export class OpenRouterAnalysisProvider implements AiAnalysisProvider {
             attempt: attempt + 1,
             category: null,
             httpStatus: 200,
-            durationMs: attemptDurationMs,
+            durationMs: finalDurationMs,
           },
           "info",
         );
 
         return {
-          summary: parsed.data.summary,
-          overallStatus: parsed.data.overallStatus,
-          findings: parsed.data.findings.map((f) => ({
+          summary: finalData.summary,
+          overallStatus: finalData.overallStatus,
+          findings: finalData.findings.map((f) => ({
             ...f,
             confidence: f.confidence,
           })),
@@ -579,6 +636,100 @@ export class OpenRouterAnalysisProvider implements AiAnalysisProvider {
       })
     );
   }
+}
+
+function parseAndValidateOpenRouterContent(
+  content: string | null | undefined,
+  meta: {
+    provider: string;
+    model: string;
+    attempt: number;
+    durationMs: number;
+  },
+) {
+  if (!content?.trim()) {
+    const emptyErr = new AiProviderError("OpenRouter returned empty content", {
+      category: "invalid_response",
+      retryable: false,
+      model: meta.model,
+      httpStatus: 200,
+    });
+    logAnalysis(
+      "ai_request_failed",
+      {
+        provider: meta.provider,
+        model: meta.model,
+        attempt: meta.attempt,
+        category: emptyErr.category,
+        httpStatus: 200,
+        durationMs: meta.durationMs,
+      },
+      "error",
+    );
+    throw emptyErr;
+  }
+
+  // Reasoning models may wrap JSON; strip fences if present. Never surface reasoning.
+  let json: unknown;
+  try {
+    json = JSON.parse(stripCodeFences(content)) as unknown;
+  } catch {
+    const nonJsonErr = new AiProviderError(
+      "OpenRouter returned non-JSON content",
+      {
+        category: "invalid_response",
+        retryable: false,
+        model: meta.model,
+        httpStatus: 200,
+      },
+    );
+    logAnalysis(
+      "ai_request_failed",
+      {
+        provider: meta.provider,
+        model: meta.model,
+        attempt: meta.attempt,
+        category: nonJsonErr.category,
+        httpStatus: 200,
+        durationMs: meta.durationMs,
+      },
+      "error",
+    );
+    throw nonJsonErr;
+  }
+
+  const parsed = aiAnalysisResponseSchema.safeParse(
+    normalizeAiAnalysisPayload(json),
+  );
+  if (!parsed.success) {
+    const schemaErr = new AiProviderError(
+      `AI response failed validation: ${parsed.error.issues
+        .slice(0, 3)
+        .map((i) => `${i.path.join(".") || "root"}: ${i.message}`)
+        .join("; ")}`,
+      {
+        category: "schema_mismatch",
+        retryable: false,
+        model: meta.model,
+        httpStatus: 200,
+      },
+    );
+    logAnalysis(
+      "ai_request_failed",
+      {
+        provider: meta.provider,
+        model: meta.model,
+        attempt: meta.attempt,
+        category: schemaErr.category,
+        httpStatus: 200,
+        durationMs: meta.durationMs,
+      },
+      "error",
+    );
+    throw schemaErr;
+  }
+
+  return { content, data: parsed.data };
 }
 
 function stripCodeFences(text: string): string {

@@ -33,7 +33,8 @@ Rules:
     - The summary MUST explicitly begin with or clearly state:
       "This pull request modifies documentation only."
     - Prefer categories MAINTAINABILITY, CONFIGURATION, SCOPE, or OTHER unless a true security doc issue exists.
-    - Prefer severity info or low unless the docs introduce dangerous guidance (e.g. hardcoding secrets).`;
+    - Prefer severity info or low unless the docs introduce dangerous guidance (e.g. hardcoding secrets).
+14. Write every string value in English, even if the pull request content is in another language.`;
 
 export function buildAnalysisUserPrompt(context: AnalysisContext): string {
   const docsOnly = isDocumentationOnlyChange({
@@ -53,6 +54,7 @@ export function buildAnalysisUserPrompt(context: AnalysisContext): string {
     "IMPORTANT: category values must be UPPERCASE enums only (e.g. SECURITY, not Security or security_risk).",
     "IMPORTANT: severity values must be lowercase enums only (info|low|medium|high|critical).",
     "IMPORTANT: keep evidence concise — file path + short observation, not full diffs.",
+    "Respond in English only.",
   ];
 
   if (docsOnly) {

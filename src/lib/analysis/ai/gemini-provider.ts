@@ -1,5 +1,7 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
+import { AiProviderError } from "@/lib/analysis/ai/errors";
+import { aiResultIsEnglish } from "@/lib/analysis/ai/language";
 import {
   ANALYSIS_SYSTEM_PROMPT,
   buildAnalysisUserPrompt,
@@ -92,6 +94,15 @@ export class GeminiAnalysisProvider implements AiAnalysisProvider {
           .map((i) => `${i.path.join(".") || "root"}: ${i.message}`)
           .join("; ")}`,
       );
+    }
+
+    if (!aiResultIsEnglish(parsed.data)) {
+      throw new AiProviderError("AI response was not in English", {
+        category: "non_english",
+        retryable: false,
+        model: DEFAULT_MODEL,
+        httpStatus: 200,
+      });
     }
 
     return {
