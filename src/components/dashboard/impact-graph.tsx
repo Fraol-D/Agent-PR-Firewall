@@ -41,6 +41,7 @@ import { cn } from "@/lib/utils";
 
 type ImpactNodeData = {
   label: string;
+  displayLabel: string;
   kind: ViewNodeKind;
   isRoute: boolean;
   path: string;
@@ -50,6 +51,40 @@ type ImpactNodeData = {
 type ImpactFlowNode = Node<ImpactNodeData, "impact">;
 
 const EMPTY_SET: ReadonlySet<string> = new Set();
+
+const FIT_VIEW_OPTIONS = { padding: 0.15 };
+
+const AMBIGUOUS_LABELS: ReadonlySet<string> = new Set([
+  "route.ts",
+  "route.tsx",
+  "page.tsx",
+  "layout.tsx",
+  "index.ts",
+  "index.tsx",
+]);
+
+function getParentDirectoryName(filePath: string): string | null {
+  const lastSlash = filePath.lastIndexOf("/");
+  if (lastSlash <= 0) return null;
+  const dir = filePath.slice(0, lastSlash);
+  const parentSlash = dir.lastIndexOf("/");
+  const parent = parentSlash >= 0 ? dir.slice(parentSlash + 1) : dir;
+  return parent || null;
+}
+
+function getNodeDisplayLabel(
+  node: Pick<ViewNode, "label" | "path" | "kind">,
+  isDuplicateLabel: boolean,
+): string {
+  if (node.kind === "group") {
+    return node.label;
+  }
+  if (!isDuplicateLabel && !AMBIGUOUS_LABELS.has(node.label)) {
+    return node.label;
+  }
+  const parentDir = getParentDirectoryName(node.path);
+  return parentDir ? `${parentDir}/${node.label}` : node.label;
+}
 
 const NODE_KIND_STYLES: Record<ViewNodeKind, string> = {
   changed: "border-risk-blocked/40 bg-risk-blocked/10",
@@ -122,7 +157,7 @@ function ImpactNode({ data, selected }: NodeProps<ImpactFlowNode>) {
         className="size-2! border-border! bg-muted-foreground/60!"
       />
       <span className="truncate font-mono text-[11px] font-medium">
-        {data.label}
+        {data.displayLabel}
       </span>
       {data.isRoute ? (
         <span className="shrink-0 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-foreground">
@@ -273,32 +308,34 @@ function ImpactListView({ graph, onShowGraph }: ImpactListViewProps) {
   }, [graph]);
 
   return (
-    <div className="space-y-4 rounded-xl border border-border bg-card/50 p-4">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium text-muted-foreground">
+    <div className="min-w-0 space-y-4 overflow-hidden rounded-xl border border-border bg-card/50 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="min-w-0 text-xs font-medium text-muted-foreground">
           Compact list view for small screens
         </p>
         <button
           type="button"
           onClick={onShowGraph}
-          className="inline-flex h-8 items-center justify-center rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted/70"
+          className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted/70"
         >
           Show graph
         </button>
       </div>
 
       {changed.length > 0 ? (
-        <section className="space-y-1.5">
+        <section className="min-w-0 space-y-1.5">
           <h4 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             Changed files ({changed.length})
           </h4>
-          <ul className="space-y-1">
+          <ul className="min-w-0 space-y-1">
             {changed.map((node) => (
               <li
                 key={node.id}
-                className="flex items-center justify-between gap-2 rounded-lg border border-risk-blocked/40 bg-risk-blocked/10 px-2.5 py-1.5 font-mono text-xs"
+                className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-risk-blocked/40 bg-risk-blocked/10 px-2.5 py-1.5 font-mono text-xs"
               >
-                <span className="truncate">{node.path}</span>
+                <span className="min-w-0 truncate" title={node.path}>
+                  {node.path}
+                </span>
                 {node.isRoute ? (
                   <span className="shrink-0 rounded bg-primary/10 px-1.5 py-0.5 font-sans text-[10px] font-medium">
                     route
@@ -311,17 +348,19 @@ function ImpactListView({ graph, onShowGraph }: ImpactListViewProps) {
       ) : null}
 
       {direct.length > 0 ? (
-        <section className="space-y-1.5">
+        <section className="min-w-0 space-y-1.5">
           <h4 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             Direct dependents ({direct.length})
           </h4>
-          <ul className="space-y-1">
+          <ul className="min-w-0 space-y-1">
             {direct.map((node) => (
               <li
                 key={node.id}
-                className="flex items-center justify-between gap-2 rounded-lg border border-risk-review/40 bg-risk-review/10 px-2.5 py-1.5 font-mono text-xs"
+                className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-risk-review/40 bg-risk-review/10 px-2.5 py-1.5 font-mono text-xs"
               >
-                <span className="truncate">{node.path}</span>
+                <span className="min-w-0 truncate" title={node.path}>
+                  {node.path}
+                </span>
                 {node.isRoute ? (
                   <span className="shrink-0 rounded bg-primary/10 px-1.5 py-0.5 font-sans text-[10px] font-medium">
                     route
@@ -334,31 +373,36 @@ function ImpactListView({ graph, onShowGraph }: ImpactListViewProps) {
       ) : null}
 
       {indirectByDir.length > 0 ? (
-        <section className="space-y-2">
+        <section className="min-w-0 space-y-2">
           <h4 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             Indirect dependents by directory
           </h4>
-          <div className="space-y-2">
+          <div className="min-w-0 space-y-2">
             {indirectByDir.map(([dir, nodes]) => (
               <div
                 key={dir}
-                className="rounded-lg border border-dashed border-border bg-muted/40 p-2.5"
+                className="min-w-0 overflow-hidden rounded-lg border border-dashed border-border bg-muted/40 p-2.5"
               >
-                <div className="mb-1.5 flex items-center justify-between gap-2">
-                  <span className="truncate font-mono text-xs font-medium">
+                <div className="mb-1.5 flex min-w-0 items-center justify-between gap-2">
+                  <span
+                    className="min-w-0 truncate font-mono text-xs font-medium"
+                    title={dir}
+                  >
                     {dir}
                   </span>
                   <span className="shrink-0 font-mono text-[10px] text-muted-foreground">
                     +{nodes.length} files
                   </span>
                 </div>
-                <ul className="space-y-1">
+                <ul className="min-w-0 space-y-1">
                   {nodes.map((node) => (
                     <li
                       key={node.id}
-                      className="flex items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground"
+                      className="flex min-w-0 items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground"
                     >
-                      <span className="truncate">{node.label}</span>
+                      <span className="min-w-0 truncate" title={node.path}>
+                        {node.label}
+                      </span>
                       {node.isRoute ? (
                         <span className="shrink-0 rounded bg-primary/10 px-1.5 py-0.5 font-sans text-[10px] font-medium text-foreground">
                           route
@@ -406,6 +450,21 @@ function ImpactGraphInner({ graph }: { graph: ImpactGraphData | null }) {
     [view.nodes],
   );
 
+  const duplicatedLabels = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const node of view.nodes) {
+      if (node.kind === "group") continue;
+      counts.set(node.label, (counts.get(node.label) ?? 0) + 1);
+    }
+    const duplicated = new Set<string>();
+    for (const [label, count] of counts) {
+      if (count > 1) {
+        duplicated.add(label);
+      }
+    }
+    return duplicated;
+  }, [view.nodes]);
+
   const flowNodes = useMemo<ImpactFlowNode[]>(
     () =>
       view.nodes.map((node) => ({
@@ -414,13 +473,17 @@ function ImpactGraphInner({ graph }: { graph: ImpactGraphData | null }) {
         position: { x: node.x, y: node.y },
         data: {
           label: node.label,
+          displayLabel: getNodeDisplayLabel(
+            node,
+            duplicatedLabels.has(node.label),
+          ),
           kind: node.kind,
           isRoute: node.isRoute,
           path: node.path,
           memberCount: node.memberCount,
         },
       })),
-    [view.nodes],
+    [view.nodes, duplicatedLabels],
   );
 
   const flowEdges = useMemo<Edge[]>(
@@ -463,7 +526,7 @@ function ImpactGraphInner({ graph }: { graph: ImpactGraphData | null }) {
   const showListView = isSmallScreen && !forceGraphView;
 
   return (
-    <div className="space-y-3">
+    <div className="min-w-0 space-y-3">
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex flex-wrap items-center gap-3">
@@ -536,6 +599,9 @@ function ImpactGraphInner({ graph }: { graph: ImpactGraphData | null }) {
             onNodeClick={handleNodeClick}
             onPaneClick={() => setSelectedState({ graphRef: graph, node: null })}
             fitView
+            fitViewOptions={FIT_VIEW_OPTIONS}
+            minZoom={0.1}
+            maxZoom={2}
             panOnScroll
             zoomOnPinch
             nodesDraggable={false}
