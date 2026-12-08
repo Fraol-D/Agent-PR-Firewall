@@ -4,7 +4,21 @@ import { getGitHubWebhookSecret, getGitHubAppId } from "@/lib/github/config";
 
 const MAX_AGE_MS = 60 * 60 * 1000; // 1 hour
 
+let hasWarnedFallbackSecret = false;
+
 function getStateSecret(): string {
+  const dedicatedSecret = process.env.GITHUB_APP_STATE_SECRET?.trim();
+  if (dedicatedSecret) {
+    return dedicatedSecret;
+  }
+
+  if (!hasWarnedFallbackSecret) {
+    hasWarnedFallbackSecret = true;
+    console.warn(
+      "[github-install-state] GITHUB_APP_STATE_SECRET is not set; falling back to secondary secret.",
+    );
+  }
+
   return (
     getGitHubWebhookSecret() ||
     getGitHubAppId() ||

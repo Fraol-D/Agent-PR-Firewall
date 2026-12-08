@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { getVerifiedGitHubUserId } from "@/lib/auth/github-identity";
 import { getAuthUser } from "@/lib/auth/session";
+import { createAppOctokit } from "@/lib/github/app-auth";
 import {
   getGitHubAppMissingConfig,
   isGitHubAppConfigured,
@@ -23,7 +25,8 @@ export async function GET(request: NextRequest) {
   const setupAction = searchParams.get("setup_action");
   const state = searchParams.get("state");
 
-  const base = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") ??
+  const base =
+    process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") ??
     new URL(request.url).origin;
 
   if (!isGitHubAppConfigured() || !isAdminClientConfigured()) {
@@ -48,41 +51,80 @@ export async function GET(request: NextRequest) {
   }
 
   const sessionUser = await getAuthUser();
-  const stateResult = verifyInstallState(state);
-
-  let userId: string | null = sessionUser?.id ?? null;
-
-  if (sessionUser && stateResult.ok && stateResult.userId !== sessionUser.id) {
+  if (!sessionUser) {
     return NextResponse.redirect(
-      `${base}/dashboard/repositories?error=install_state_mismatch`,
+      `${base}/login?next=/dashboard/repositories`,
     );
   }
 
-  if (!userId && stateResult.ok) {
-    userId = stateResult.userId;
+  const stateResult = verifyInstallState(state);
+  if (!stateResult.ok || stateResult.userId !== sessionUser.id) {
+    return NextResponse.redirect(
+      `${base}/dashboard/repositories?error=install_state_invalid`,
+    );
   }
 
-  if (!userId) {
+  const githubUserId = getVerifiedGitHubUserId(sessionUser);
+  if (githubUserId === null) {
     return NextResponse.redirect(
-      `${base}/login?next=${encodeURIComponent(
-        `/api/github/setup?installation_id=${installationId}&setup_action=${setupAction ?? "install"}`,
-      )}`,
+      `${base}/dashboard/repositories?error=github_identity_missing`,
+    );
+  }
+
+  let account: { id: number; type?: string } | null = null;
+  try {
+    const appOctokit = createAppOctokit();
+    const { data: installation } = await appOctokit.rest.apps.getInstallation({
+      installation_id: installationId,
+    });
+    if (installation.account) {
+      account = {
+        id: installation.account.id,
+        type:
+          "type" in installation.account
+            ? String(installation.account.type)
+            : undefined,
+      };
+    }
+  } catch (err) {
+    console.error("GitHub setup installation lookup failed:", err);
+    return NextResponse.redirect(
+      `${base}/dashboard/repositories?error=setup_failed&code=github_api`,
+    );
+  }
+
+  if (!account) {
+    return NextResponse.redirect(
+      `${base}/dashboard/repositories?error=setup_failed&code=github_api`,
+    );
+  }
+
+  if (account.type === "Organization") {
+    return NextResponse.redirect(
+      `${base}/dashboard/repositories?error=org_install_requires_verification`,
+    );
+  }
+
+  if (account.id !== githubUserId) {
+    return NextResponse.redirect(
+      `${base}/dashboard/repositories?error=installation_not_owned`,
     );
   }
 
   const result = await completeInstallationSetup({
     installationId,
-    userId,
+    userId: sessionUser.id,
   });
 
   if (!result.ok) {
-    console.error("GitHub setup failed:", result.error);
+    console.error("GitHub setup failed:", result.code, result.error);
+    const code = result.code ?? "unknown";
     return NextResponse.redirect(
-      `${base}/dashboard/repositories?error=setup_failed&detail=${encodeURIComponent(result.error)}`,
+      `${base}/dashboard/repositories?error=setup_failed&code=${encodeURIComponent(code)}`,
     );
   }
 
   return NextResponse.redirect(
-    `${base}/dashboard/repositories?connected=1&repos=${result.data.repositoryCount}&action=${setupAction ?? "install"}`,
+    `${base}/dashboard/repositories?connected=1&repos=${result.data.repositoryCount}&action=${encodeURIComponent(setupAction ?? "install")}`,
   );
 }

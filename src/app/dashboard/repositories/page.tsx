@@ -44,8 +44,16 @@ const errorMessages: Record<string, string> = {
     "GitHub App environment variables are not fully configured on the server.",
   missing_installation_id: "GitHub did not return an installation id.",
   invalid_installation_id: "The installation id from GitHub was invalid.",
+  install_state_invalid:
+    "The installation state was missing, expired, or invalid. Try connecting again.",
   install_state_mismatch:
     "The installation state did not match your signed-in account. Try connecting again.",
+  github_identity_missing:
+    "Your account does not have a verified GitHub identity linked. Please sign in with GitHub and try again.",
+  org_install_requires_verification:
+    "Organization installs need GitHub authorization; coming soon",
+  installation_not_owned:
+    "That installation does not belong to your GitHub account",
   setup_failed: "GitHub App setup failed while syncing repositories.",
 };
 
