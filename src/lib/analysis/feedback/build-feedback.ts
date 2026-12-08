@@ -64,6 +64,39 @@ const MAX_FINDINGS = 5;
 const MAX_UNRELATED = 12;
 const PREVIEW_LEN = 280;
 
+/**
+ * Sanitize untrusted or AI-derived text before inserting into a GitHub comment:
+ * - removes markdown images ![alt](url)
+ * - flattens markdown links [text](url) -> text
+ * - strips HTML tags and comments
+ * - neutralizes @mentions (@[A-Za-z0-9] -> @\u200d...)
+ * - collapses newlines so list items and block structure cannot be broken
+ * - truncates to `max` characters with "…"
+ */
+export function sanitizeForGitHubComment(s: string, max = 600): string {
+  if (!s || max <= 0) return "";
+
+  let out = s;
+  let prev: string;
+  do {
+    prev = out;
+    out = out.replace(/!\[[^\]]*\]\([^)]*\)/g, "");
+    out = out.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1");
+    out = out.replace(/<!--[\s\S]*?-->|<\/?[A-Za-z!][^>]*>/g, "");
+  } while (out !== prev);
+
+  out = out.replace(/@(?=[A-Za-z0-9])/g, "@\u200d");
+  out = out.replace(/[\r\n]+/g, " ").replace(/[ \t]{2,}/g, " ").trim();
+
+  if (out.length <= max) {
+    return out;
+  }
+  if (max === 1) {
+    return "…";
+  }
+  return `${out.slice(0, max - 1).trimEnd()}…`;
+}
+
 function severityRank(s: string): number {
   switch (s.toLowerCase()) {
     case "critical":
@@ -150,8 +183,11 @@ export function buildFeedbackPayload(input: FeedbackBuildInput): FeedbackPayload
 
   const title = `${product}: ${decision} — ${decisionLabel}`;
 
+  const sanitizedTask = input.taskSummary
+    ? sanitizeForGitHubComment(input.taskSummary)
+    : "";
   const task =
-    (input.taskSummary && input.taskSummary.trim()) ||
+    sanitizedTask ||
     "Task could not be extracted from PR title/description.";
 
   const reasonLines = input.reasons
@@ -159,7 +195,7 @@ export function buildFeedbackPayload(input: FeedbackBuildInput): FeedbackPayload
     .map((r) => {
       const src = r.source.replace(/_/g, " ");
       const path = r.filePath ? ` (\`${r.filePath}\`)` : "";
-      return `**${src}:** ${r.message}${path}`;
+      return `**${src}:** ${sanitizeForGitHubComment(r.message)}${path}`;
     });
 
   const unrelated = (input.unrelatedFiles ?? []).slice(0, MAX_UNRELATED);
@@ -172,7 +208,7 @@ export function buildFeedbackPayload(input: FeedbackBuildInput): FeedbackPayload
         f.affectedFiles && f.affectedFiles.length > 0
           ? ` — \`${f.affectedFiles.slice(0, 3).join("`, `")}\``
           : "";
-      return `**${f.severity.toUpperCase()}** (${f.category}): ${f.title}${files}`;
+      return `**${f.severity.toUpperCase()}** (${f.category}): ${sanitizeForGitHubComment(f.title)}${files}`;
     });
 
   const metaParts: string[] = [];
@@ -253,12 +289,15 @@ export function buildFeedbackPayload(input: FeedbackBuildInput): FeedbackPayload
   }
 
   if (input.impactClassification === "HIGH" && input.impactExplanation) {
-    sections.push(
-      "### Blast radius",
-      "",
-      input.impactExplanation,
-      "",
-    );
+    const sanitizedImpact = sanitizeForGitHubComment(input.impactExplanation);
+    if (sanitizedImpact) {
+      sections.push(
+        "### Blast radius",
+        "",
+        sanitizedImpact,
+        "",
+      );
+    }
   }
 
   if (findings.length > 0) {
@@ -270,11 +309,14 @@ export function buildFeedbackPayload(input: FeedbackBuildInput): FeedbackPayload
     );
   }
 
-  if (input.summary && input.summary.trim()) {
+  const sanitizedSummary = input.summary
+    ? sanitizeForGitHubComment(input.summary, 600)
+    : "";
+  if (sanitizedSummary) {
     sections.push(
       "### Summary",
       "",
-      input.summary.trim().slice(0, 600),
+      sanitizedSummary,
       "",
     );
   }

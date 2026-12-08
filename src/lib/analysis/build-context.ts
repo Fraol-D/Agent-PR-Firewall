@@ -5,6 +5,11 @@ import type {
   DeterministicAnalysisResult,
 } from "@/lib/analysis/types";
 
+export function wrapUntrustedPrContent(text: string): string {
+  const safe = text.replace(/untrusted_pr_content/gi, "untrusted-pr-content");
+  return `<untrusted_pr_content>\n${safe}\n</untrusted_pr_content>`;
+}
+
 export function buildAnalysisContext(input: {
   repository: {
     fullName: string;
@@ -34,7 +39,7 @@ export function buildAnalysisContext(input: {
   parts.push(`# Pull request analysis context`);
   parts.push(`Repository: ${input.repository.fullName}`);
   parts.push(
-    `PR #${input.pullRequest.number}: ${redactSecretsInText(input.pullRequest.title)}`,
+    `PR #${input.pullRequest.number}:\n${wrapUntrustedPrContent(redactSecretsInText(input.pullRequest.title))}`,
   );
   parts.push(
     `Author: ${input.pullRequest.authorLogin} | ${input.pullRequest.sourceBranch} → ${input.pullRequest.targetBranch}`,
@@ -55,7 +60,7 @@ export function buildAnalysisContext(input: {
   }
   if (deterministic.intentScope?.taskSummary) {
     parts.push(
-      `Stated / extracted task: ${redactSecretsInText(deterministic.intentScope.taskSummary)}`,
+      `Stated / extracted task:\n${wrapUntrustedPrContent(redactSecretsInText(deterministic.intentScope.taskSummary))}`,
     );
     parts.push(
       `Scope classification: ${deterministic.intentScope.classification} | match: ${deterministic.intentScope.scopeMatch} | coverage: ${deterministic.intentScope.coverage}`,
@@ -63,7 +68,7 @@ export function buildAnalysisContext(input: {
   }
   if (input.pullRequest.description?.trim()) {
     parts.push(
-      `Description:\n${redactSecretsInText(input.pullRequest.description).slice(0, 2000)}`,
+      `Description:\n${wrapUntrustedPrContent(redactSecretsInText(input.pullRequest.description).slice(0, 2000))}`,
     );
   }
 
@@ -82,9 +87,9 @@ export function buildAnalysisContext(input: {
   for (const f of aiFiles) {
     const block = [
       `\n### ${f.path} (${f.status}, ${f.category})`,
-      "```diff",
-      f.patchExcerpt ?? "",
-      "```",
+      wrapUntrustedPrContent(
+        ["```diff", redactSecretsInText(f.patchExcerpt ?? ""), "```"].join("\n"),
+      ),
     ].join("\n");
 
     if (used + block.length > ANALYSIS_LIMITS.maxAiContextChars) {
