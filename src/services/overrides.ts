@@ -2,6 +2,7 @@
  * Stage 5 — Human-in-the-loop override (advisory). Does not merge or block GitHub.
  */
 
+import { assertRepositoryAccess } from "@/services/access";
 import { getAnalysisDetail } from "@/services/analyses";
 import { updateCheckRunForOverride } from "@/services/checks";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -27,6 +28,7 @@ type PrWithRepo = Tables<"pull_requests"> & {
   repositories: {
     owner: string;
     name: string;
+    installation_id: string | null;
     github_installation_id: number | null;
     connected_by_user_id: string;
   };
@@ -157,7 +159,7 @@ export async function recordHumanOverride(input: {
     const { data: prRaw } = await admin
       .from("pull_requests")
       .select(
-        "id, repositories!inner(owner, name, github_installation_id, connected_by_user_id)",
+        "id, repositories!inner(owner, name, installation_id, github_installation_id, connected_by_user_id)",
       )
       .eq("id", detail.data.pullRequestId)
       .maybeSingle();
@@ -170,16 +172,23 @@ export async function recordHumanOverride(input: {
       checkId &&
       pr.repositories.connected_by_user_id === input.userId
     ) {
-      await updateCheckRunForOverride({
-        analysisId: input.analysisId,
-        pullRequestId: detail.data.pullRequestId,
-        owner: pr.repositories.owner,
-        repo: pr.repositories.name,
-        installationId: pr.repositories.github_installation_id,
-        checkRunId: checkId,
-        action: input.action,
-        originalDecision,
+      const access = await assertRepositoryAccess(admin, input.userId, {
+        github_installation_id: pr.repositories.github_installation_id,
+        installation_id: pr.repositories.installation_id ?? null,
+        connected_by_user_id: pr.repositories.connected_by_user_id,
       });
+      if (access.ok) {
+        await updateCheckRunForOverride({
+          analysisId: input.analysisId,
+          pullRequestId: detail.data.pullRequestId,
+          owner: pr.repositories.owner,
+          repo: pr.repositories.name,
+          installationId: pr.repositories.github_installation_id,
+          checkRunId: checkId,
+          action: input.action,
+          originalDecision,
+        });
+      }
     }
 
     return {

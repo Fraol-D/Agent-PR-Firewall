@@ -7,6 +7,7 @@ import { RequestError } from "@octokit/request-error";
 import { buildFeedbackPayload } from "@/lib/analysis/feedback";
 import { createInstallationOctokit } from "@/lib/github/app-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { assertRepositoryAccess } from "@/services/access";
 import { getAnalysisDetail } from "@/services/analyses";
 import type { Decision, ServiceResult } from "@/types/domain";
 import type { Json, Tables } from "@/types/database";
@@ -30,6 +31,7 @@ type PrWithRepo = Tables<"pull_requests"> & {
     owner: string;
     name: string;
     full_name: string;
+    installation_id: string | null;
     github_installation_id: number | null;
     connected_by_user_id: string;
     connection_status: string;
@@ -123,7 +125,7 @@ export async function postAnalysisFeedback(input: {
     const { data: prRaw, error: prError } = await admin
       .from("pull_requests")
       .select(
-        "*, repositories!inner(id, owner, name, full_name, github_installation_id, connected_by_user_id, connection_status)",
+        "*, repositories!inner(id, owner, name, full_name, installation_id, github_installation_id, connected_by_user_id, connection_status)",
       )
       .eq("id", detail.pullRequestId)
       .maybeSingle();
@@ -144,6 +146,15 @@ export async function postAnalysisFeedback(input: {
         error: "Repository is missing GitHub installation metadata",
         code: "misconfigured",
       };
+    }
+
+    const access = await assertRepositoryAccess(admin, input.userId, {
+      github_installation_id: repo.github_installation_id,
+      installation_id: repo.installation_id ?? null,
+      connected_by_user_id: repo.connected_by_user_id,
+    });
+    if (!access.ok) {
+      return { ok: false, error: "Unauthorized", code: "unauthorized" };
     }
 
     // Idempotency: reuse prior post for this analysis unless force

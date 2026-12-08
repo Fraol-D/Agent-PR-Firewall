@@ -1,6 +1,7 @@
 import { createInstallationOctokit } from "@/lib/github/app-auth";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { assertRepositoryAccess } from "@/services/access";
 import {
   derivePullRequestStatus,
   mapAnalysisEvent,
@@ -347,6 +348,22 @@ export async function syncPullRequestsForUser(input: {
 
     for (const repo of repos) {
       if (!repo.github_installation_id) {
+        summary.push({ fullName: repo.full_name, imported: 0 });
+        continue;
+      }
+
+      const access = await assertRepositoryAccess(admin, input.userId, {
+        github_installation_id: repo.github_installation_id,
+        installation_id: repo.installation_id ?? null,
+        connected_by_user_id: repo.connected_by_user_id,
+      });
+      if (!access.ok) {
+        console.warn("syncPullRequestsForUser: forbidden installation access", {
+          userId: input.userId,
+          repositoryId: repo.id,
+          installationId: repo.installation_id,
+          githubInstallationId: repo.github_installation_id,
+        });
         summary.push({ fullName: repo.full_name, imported: 0 });
         continue;
       }

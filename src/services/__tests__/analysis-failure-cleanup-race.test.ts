@@ -234,6 +234,7 @@ type StoreShape = {
   affected_areas: Array<Record<string, unknown>>;
   analysis_events: Array<Record<string, unknown>>;
   tasks: Array<Record<string, unknown>>;
+  github_installations: Array<Record<string, unknown>>;
 };
 
 function store(): StoreShape {
@@ -248,6 +249,16 @@ function seedPullRequestAndAnalysis(options?: {
   resetStore();
   setOrchestratorHandler(null);
   const s = store();
+
+  s.github_installations.push({
+    id: "inst-race-1",
+    installation_id: 42,
+    connected_by_user_id: USER_ID,
+    status: "active",
+    account_login: "acme",
+    account_type: "User",
+    account_id: 4200,
+  });
 
   s.pull_requests.push({
     id: PR_ID,
@@ -265,6 +276,7 @@ function seedPullRequestAndAnalysis(options?: {
       name: "veris",
       full_name: "acme/veris",
       default_branch: "main",
+      installation_id: "inst-race-1",
       github_installation_id: 42,
       connected_by_user_id: USER_ID,
       connection_status: "connected",

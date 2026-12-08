@@ -19,6 +19,7 @@ import { logAnalysis } from "@/lib/analysis/log";
 import { runPullRequestAnalysis } from "@/lib/analysis/orchestrator";
 import { buildPersistedContextStats } from "@/lib/analysis/persisted-context-stats";
 import { computeRiskFromFindings } from "@/lib/analysis/risk";
+import { assertRepositoryAccess } from "@/services/access";
 import { reportAnalysisCheckRun } from "@/services/checks";
 import type { ImpactGraphData } from "@/lib/analysis/impact/impact-graph";
 import type {
@@ -681,7 +682,7 @@ export async function startPullRequestAnalysis(input: {
     const { data: prRaw, error: prError } = await admin
       .from("pull_requests")
       .select(
-        "*, repositories!inner(id, owner, name, full_name, default_branch, github_installation_id, connected_by_user_id, connection_status)",
+        "*, repositories!inner(id, owner, name, full_name, default_branch, installation_id, github_installation_id, connected_by_user_id, connection_status)",
       )
       .eq("id", input.pullRequestId)
       .maybeSingle();
@@ -697,6 +698,7 @@ export async function startPullRequestAnalysis(input: {
         name: string;
         full_name: string;
         default_branch: string;
+        installation_id: string | null;
         github_installation_id: number | null;
         connected_by_user_id: string;
         connection_status: string;
@@ -714,6 +716,15 @@ export async function startPullRequestAnalysis(input: {
         error: "Repository is missing GitHub installation metadata",
         code: "misconfigured",
       };
+    }
+
+    const access = await assertRepositoryAccess(admin, input.userId, {
+      github_installation_id: repo.github_installation_id,
+      installation_id: repo.installation_id ?? null,
+      connected_by_user_id: repo.connected_by_user_id,
+    });
+    if (!access.ok) {
+      return { ok: false, error: "Unauthorized", code: "unauthorized" };
     }
     if (!pr.head_sha) {
       return {
