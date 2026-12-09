@@ -5,8 +5,10 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
+  type RefObject,
 } from "react";
 import {
   Background,
@@ -16,11 +18,13 @@ import {
   MiniMap,
   Position,
   ReactFlow,
+  useReactFlow,
   type Edge,
   type Node,
   type NodeMouseHandler,
   type NodeProps,
   type NodeTypes,
+  type Viewport,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { X } from "lucide-react";
@@ -28,6 +32,8 @@ import { X } from "lucide-react";
 import {
   buildImpactGraphView,
   DEFAULT_MAX_NODES,
+  NODE_WIDTH,
+  type ImpactGraphView,
   type ViewEdge,
   type ViewNode,
   type ViewNodeKind,
@@ -52,7 +58,103 @@ type ImpactFlowNode = Node<ImpactNodeData, "impact">;
 
 const EMPTY_SET: ReadonlySet<string> = new Set();
 
-const FIT_VIEW_OPTIONS = { padding: 0.15 };
+const FIT_VIEW_PADDING = 0.15;
+const FIT_VIEW_OPTIONS = { padding: FIT_VIEW_PADDING };
+const ESTIMATED_NODE_HEIGHT = 40;
+const MIN_READABLE_FIT_ZOOM = 0.5;
+const DEFAULT_FOCUS_ZOOM = 0.7;
+const FALLBACK_CONTAINER_WIDTH = 960;
+const VIEWPORT_EDGE_PADDING = 40;
+const MIN_GRAPH_HEIGHT_PX = 320;
+const MAX_GRAPH_HEIGHT_PX = 720;
+const GRAPH_VERTICAL_PADDING_PX = 120;
+
+interface GraphBounds {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+  width: number;
+  height: number;
+}
+
+type ViewportDecision =
+  | { mode: "fit"; viewport: Viewport }
+  | { mode: "focus"; viewport: Viewport };
+
+function computeNodesBounds(nodes: readonly ViewNode[]): GraphBounds {
+  if (nodes.length === 0) {
+    return { minX: 0, minY: 0, maxX: 0, maxY: 0, width: 0, height: 0 };
+  }
+
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+
+  for (const node of nodes) {
+    if (node.x < minX) minX = node.x;
+    if (node.y < minY) minY = node.y;
+    if (node.x + NODE_WIDTH > maxX) maxX = node.x + NODE_WIDTH;
+    if (node.y + ESTIMATED_NODE_HEIGHT > maxY) {
+      maxY = node.y + ESTIMATED_NODE_HEIGHT;
+    }
+  }
+
+  return {
+    minX,
+    minY,
+    maxX,
+    maxY,
+    width: Math.max(0, maxX - minX),
+    height: Math.max(0, maxY - minY),
+  };
+}
+
+function computeViewportDecision(
+  allBounds: GraphBounds,
+  focusBounds: GraphBounds,
+  containerWidth: number,
+  containerHeight: number,
+): ViewportDecision {
+  const paddedWidth = Math.max(
+    1,
+    allBounds.width * (1 + FIT_VIEW_PADDING * 2),
+  );
+  const paddedHeight = Math.max(
+    1,
+    allBounds.height * (1 + FIT_VIEW_PADDING * 2),
+  );
+  const wholeFitZoom = Math.min(
+    containerWidth / paddedWidth,
+    containerHeight / paddedHeight,
+  );
+
+  if (wholeFitZoom >= MIN_READABLE_FIT_ZOOM) {
+    const zoom = Math.min(1, wholeFitZoom);
+    const x =
+      (containerWidth - allBounds.width * zoom) / 2 - allBounds.minX * zoom;
+    const y =
+      (containerHeight - allBounds.height * zoom) / 2 - allBounds.minY * zoom;
+    return {
+      mode: "fit",
+      viewport: { x, y, zoom },
+    };
+  }
+
+  const zoom = DEFAULT_FOCUS_ZOOM;
+  const x = VIEWPORT_EDGE_PADDING - focusBounds.minX * zoom;
+  const focusedHeightPx = focusBounds.height * zoom;
+  const y =
+    focusedHeightPx <= containerHeight - VIEWPORT_EDGE_PADDING * 2
+      ? (containerHeight - focusedHeightPx) / 2 - focusBounds.minY * zoom
+      : VIEWPORT_EDGE_PADDING - focusBounds.minY * zoom;
+
+  return {
+    mode: "focus",
+    viewport: { x, y, zoom },
+  };
+}
 
 const AMBIGUOUS_LABELS: ReadonlySet<string> = new Set([
   "route.ts",
@@ -86,19 +188,42 @@ function getNodeDisplayLabel(
   return parentDir ? `${parentDir}/${node.label}` : node.label;
 }
 
-const NODE_KIND_STYLES: Record<ViewNodeKind, string> = {
-  changed: "border-risk-blocked/40 bg-risk-blocked/10",
-  direct: "border-risk-review/40 bg-risk-review/10",
-  indirect: "border-border bg-muted/40",
-  group: "border-dashed border-border bg-muted/40",
+const NODE_KIND_STYLES: Record<
+  ViewNodeKind,
+  {
+    label: string;
+    node: string;
+    swatch: string;
+  }
+> = {
+  changed: {
+    label: "Changed",
+    node: "border-risk-blocked bg-risk-blocked/25 text-foreground",
+    swatch: "border-risk-blocked bg-risk-blocked",
+  },
+  direct: {
+    label: "Direct",
+    node: "border-risk-review bg-risk-review/25 text-foreground",
+    swatch: "border-risk-review bg-risk-review",
+  },
+  indirect: {
+    label: "Indirect",
+    node: "border-muted-foreground/75 bg-muted-foreground/20 text-foreground",
+    swatch: "border-muted-foreground bg-muted-foreground",
+  },
+  group: {
+    label: "Group",
+    node: "border-dashed border-muted-foreground/85 bg-muted-foreground/20 text-foreground",
+    swatch: "border-dashed border-foreground/80 bg-muted-foreground",
+  },
 };
 
-const NODE_KIND_LABELS: Record<ViewNodeKind, string> = {
-  changed: "Changed",
-  direct: "Direct",
-  indirect: "Indirect",
-  group: "Group",
-};
+const LEGEND_KINDS: readonly ViewNodeKind[] = [
+  "changed",
+  "direct",
+  "indirect",
+  "group",
+];
 
 function tierLabel(tier: ViewTier): string {
   switch (tier) {
@@ -147,7 +272,7 @@ function ImpactNode({ data, selected }: NodeProps<ImpactFlowNode>) {
       title={data.path || data.label}
       className={cn(
         "flex max-w-[230px] items-center gap-1.5 rounded-lg border px-3 py-2 text-xs text-foreground shadow-xs transition-shadow",
-        NODE_KIND_STYLES[data.kind],
+        NODE_KIND_STYLES[data.kind].node,
         selected && "ring-2 ring-ring",
       )}
     >
@@ -331,7 +456,10 @@ function ImpactListView({ graph, onShowGraph }: ImpactListViewProps) {
             {changed.map((node) => (
               <li
                 key={node.id}
-                className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-risk-blocked/40 bg-risk-blocked/10 px-2.5 py-1.5 font-mono text-xs"
+                className={cn(
+                  "flex min-w-0 items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 font-mono text-xs",
+                  NODE_KIND_STYLES.changed.node,
+                )}
               >
                 <span className="min-w-0 truncate" title={node.path}>
                   {node.path}
@@ -356,7 +484,10 @@ function ImpactListView({ graph, onShowGraph }: ImpactListViewProps) {
             {direct.map((node) => (
               <li
                 key={node.id}
-                className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-risk-review/40 bg-risk-review/10 px-2.5 py-1.5 font-mono text-xs"
+                className={cn(
+                  "flex min-w-0 items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 font-mono text-xs",
+                  NODE_KIND_STYLES.direct.node,
+                )}
               >
                 <span className="min-w-0 truncate" title={node.path}>
                   {node.path}
@@ -381,7 +512,10 @@ function ImpactListView({ graph, onShowGraph }: ImpactListViewProps) {
             {indirectByDir.map(([dir, nodes]) => (
               <div
                 key={dir}
-                className="min-w-0 overflow-hidden rounded-lg border border-dashed border-border bg-muted/40 p-2.5"
+                className={cn(
+                  "min-w-0 overflow-hidden rounded-lg border p-2.5",
+                  NODE_KIND_STYLES.group.node,
+                )}
               >
                 <div className="mb-1.5 flex min-w-0 items-center justify-between gap-2">
                   <span
@@ -420,8 +554,69 @@ function ImpactListView({ graph, onShowGraph }: ImpactListViewProps) {
   );
 }
 
+interface ImpactViewportSyncProps {
+  containerRef: RefObject<HTMLDivElement | null>;
+  view: ImpactGraphView;
+  allBounds: GraphBounds;
+  focusBounds: GraphBounds;
+  fallbackHeight: number;
+}
+
+function ImpactViewportSync({
+  containerRef,
+  view,
+  allBounds,
+  focusBounds,
+  fallbackHeight,
+}: ImpactViewportSyncProps) {
+  const { fitView, setViewport } = useReactFlow();
+  const lastAppliedViewRef = useRef<ImpactGraphView | null>(null);
+
+  useEffect(() => {
+    if (lastAppliedViewRef.current === view) return;
+
+    const frameId = window.requestAnimationFrame(() => {
+      lastAppliedViewRef.current = view;
+
+      const rect = containerRef.current?.getBoundingClientRect();
+      const width =
+        rect && rect.width > 0 ? rect.width : FALLBACK_CONTAINER_WIDTH;
+      const height =
+        rect && rect.height > 0 ? rect.height : fallbackHeight;
+
+      const decision = computeViewportDecision(
+        allBounds,
+        focusBounds,
+        width,
+        height,
+      );
+
+      if (decision.mode === "fit") {
+        void fitView(FIT_VIEW_OPTIONS);
+      } else {
+        void setViewport(decision.viewport);
+      }
+    });
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+    };
+  }, [
+    view,
+    containerRef,
+    allBounds,
+    focusBounds,
+    fallbackHeight,
+    fitView,
+    setViewport,
+  ]);
+
+  return null;
+}
+
 function ImpactGraphInner({ graph }: { graph: ImpactGraphData | null }) {
   const isSmallScreen = useMediaQuery("(max-width: 640px)");
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const [forceGraphView, setForceGraphView] = useState(false);
   const [expandedState, setExpandedState] = useState<{
     graphRef: ImpactGraphData | null;
@@ -491,6 +686,39 @@ function ImpactGraphInner({ graph }: { graph: ImpactGraphData | null }) {
     [view.edges],
   );
 
+  const allBounds = useMemo(
+    () => computeNodesBounds(view.nodes),
+    [view.nodes],
+  );
+
+  const focusBounds = useMemo(() => {
+    const primaryNodes = view.nodes.filter(
+      (node) => node.tier === 0 || node.tier === 1,
+    );
+    return computeNodesBounds(
+      primaryNodes.length > 0 ? primaryNodes : view.nodes,
+    );
+  }, [view.nodes]);
+
+  const desiredHeightPx = Math.min(
+    MAX_GRAPH_HEIGHT_PX,
+    Math.max(
+      MIN_GRAPH_HEIGHT_PX,
+      Math.ceil(allBounds.height + GRAPH_VERTICAL_PADDING_PX),
+    ),
+  );
+
+  const initialDecision = useMemo(
+    () =>
+      computeViewportDecision(
+        allBounds,
+        focusBounds,
+        FALLBACK_CONTAINER_WIDTH,
+        desiredHeightPx,
+      ),
+    [allBounds, focusBounds, desiredHeightPx],
+  );
+
   const handleNodeClick: NodeMouseHandler<ImpactFlowNode> = useCallback(
     (_event, node) => {
       const viewNode = nodeById.get(node.id);
@@ -530,22 +758,17 @@ function ImpactGraphInner({ graph }: { graph: ImpactGraphData | null }) {
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="size-2.5 rounded-sm border border-risk-blocked/40 bg-risk-blocked/10" />
-              Changed
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="size-2.5 rounded-sm border border-risk-review/40 bg-risk-review/10" />
-              Direct
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="size-2.5 rounded-sm border border-border bg-muted/40" />
-              Indirect
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="size-2.5 rounded-sm border border-dashed border-border bg-muted/40" />
-              Group
-            </span>
+            {LEGEND_KINDS.map((kind) => (
+              <span key={kind} className="inline-flex items-center gap-1.5">
+                <span
+                  className={cn(
+                    "size-3 rounded-sm border",
+                    NODE_KIND_STYLES[kind].swatch,
+                  )}
+                />
+                {NODE_KIND_STYLES[kind].label}
+              </span>
+            ))}
           </div>
 
           <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-muted-foreground">
@@ -591,15 +814,20 @@ function ImpactGraphInner({ graph }: { graph: ImpactGraphData | null }) {
           onShowGraph={() => setForceGraphView(true)}
         />
       ) : (
-        <div className="relative h-[min(70vh,640px)] w-full rounded-xl border overflow-hidden bg-background">
+        <div
+          ref={containerRef}
+          style={{
+            height: `max(${MIN_GRAPH_HEIGHT_PX}px, min(70vh, ${desiredHeightPx}px))`,
+          }}
+          className="relative w-full rounded-xl border overflow-hidden bg-background"
+        >
           <ReactFlow
             nodes={flowNodes}
             edges={flowEdges}
             nodeTypes={nodeTypes}
             onNodeClick={handleNodeClick}
             onPaneClick={() => setSelectedState({ graphRef: graph, node: null })}
-            fitView
-            fitViewOptions={FIT_VIEW_OPTIONS}
+            defaultViewport={initialDecision.viewport}
             minZoom={0.1}
             maxZoom={2}
             panOnScroll
@@ -608,6 +836,13 @@ function ImpactGraphInner({ graph }: { graph: ImpactGraphData | null }) {
             nodesConnectable={false}
             onlyRenderVisibleElements={view.nodes.length > 80}
           >
+            <ImpactViewportSync
+              containerRef={containerRef}
+              view={view}
+              allBounds={allBounds}
+              focusBounds={focusBounds}
+              fallbackHeight={desiredHeightPx}
+            />
             <MiniMap pannable zoomable />
             <Controls showInteractive={false} />
             <Background />
@@ -627,10 +862,10 @@ function ImpactGraphInner({ graph }: { graph: ImpactGraphData | null }) {
                     <span
                       className={cn(
                         "rounded border px-1.5 py-0.5 text-[10px] font-medium",
-                        NODE_KIND_STYLES[selectedNode.kind],
+                        NODE_KIND_STYLES[selectedNode.kind].node,
                       )}
                     >
-                      {NODE_KIND_LABELS[selectedNode.kind]}
+                      {NODE_KIND_STYLES[selectedNode.kind].label}
                     </span>
                     {selectedNode.isRoute ? (
                       <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-foreground">
@@ -672,7 +907,7 @@ function ImpactGraphInner({ graph }: { graph: ImpactGraphData | null }) {
                       Kind
                     </dt>
                     <dd className="mt-0.5 text-foreground">
-                      {NODE_KIND_LABELS[selectedNode.kind]}
+                      {NODE_KIND_STYLES[selectedNode.kind].label}
                     </dd>
                   </div>
                   <div>

@@ -14,6 +14,10 @@ import type {
 
 export const DEFAULT_MAX_NODES = 150;
 export const TIER_SPACING_X = 280;
+export const MAX_ROWS_PER_SUBCOLUMN = 12;
+export const SUBCOLUMN_SPACING_X = 240;
+export const NODE_WIDTH = 230;
+export const TIER_GAP_X = 120;
 export const ROW_SPACING_Y = 64;
 
 export type ImpactGraphViewStatus = "empty" | "ok" | "truncated";
@@ -226,17 +230,30 @@ export function buildImpactGraphView(
 
   const nodes: ViewNode[] = [];
   const tierOrder: readonly ViewTier[] = [0, 1, 2, 3];
+  let nextTierX = 0;
 
   for (const tier of tierOrder) {
     const tierItems = tiers[tier];
+    if (tierItems.length === 0) continue;
+
     tierItems.sort(
       (a, b) =>
         cmp(a.directory, b.directory) ||
         cmp(a.label, b.label) ||
         cmp(a.id, b.id),
     );
+
+    const subColumns = Math.max(
+      1,
+      Math.ceil(tierItems.length / MAX_ROWS_PER_SUBCOLUMN),
+    );
+    const rowsPerSubColumn = Math.ceil(tierItems.length / subColumns);
+    const tierStartX = nextTierX;
+
     for (let indexInTier = 0; indexInTier < tierItems.length; indexInTier += 1) {
       const item = tierItems[indexInTier];
+      const subColumn = Math.floor(indexInTier / rowsPerSubColumn);
+      const row = indexInTier % rowsPerSubColumn;
       const viewNode: ViewNode = {
         id: item.id,
         label: item.label,
@@ -244,14 +261,17 @@ export function buildImpactGraphView(
         tier: item.tier,
         kind: item.kind,
         isRoute: item.isRoute,
-        x: item.tier * TIER_SPACING_X,
-        y: indexInTier * ROW_SPACING_Y,
+        x: tierStartX + subColumn * SUBCOLUMN_SPACING_X,
+        y: row * ROW_SPACING_Y,
       };
       if (item.memberCount !== undefined) {
         viewNode.memberCount = item.memberCount;
       }
       nodes.push(viewNode);
     }
+
+    const tierWidth = (subColumns - 1) * SUBCOLUMN_SPACING_X + NODE_WIDTH;
+    nextTierX = tierStartX + tierWidth + TIER_GAP_X;
   }
 
   const validNodeIds = new Set(nodes.map((n) => n.id));
