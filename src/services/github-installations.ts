@@ -489,12 +489,25 @@ export async function syncRepositoriesFromWebhookAdmin(input: {
   }>;
   senderUserId?: string | null;
 }): Promise<void> {
+  const existingInstallation = await findInstallationByGitHubIdAdmin(
+    input.installationId,
+  );
+  const preservedStatus =
+    existingInstallation?.status === "suspended" ||
+    existingInstallation?.status === "deleted"
+      ? existingInstallation.status
+      : null;
+
   const installation = await upsertInstallationAdmin({
     installationId: input.installationId,
     accountLogin: input.accountLogin,
     accountType: input.accountType,
     accountId: input.accountId,
-    status: "active",
+    status: preservedStatus ?? "active",
+    suspendedAt:
+      preservedStatus !== null
+        ? (existingInstallation?.suspendedAt ?? null)
+        : undefined,
     connectedByUserId: input.senderUserId ?? undefined,
   });
 
@@ -520,8 +533,9 @@ export async function syncRepositoriesFromWebhookAdmin(input: {
         githubInstallationId: input.installationId,
         connectedByUserId,
         private: repo.private,
-        connectionStatus: "connected",
-        isActive: true,
+        connectionStatus:
+          preservedStatus !== null ? "disconnected" : "connected",
+        isActive: preservedStatus === null,
       });
     }
   }

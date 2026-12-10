@@ -353,11 +353,17 @@ async function handleInstallationEvent(
       status: "suspended",
       suspendedAt: installation.suspended_at ?? new Date().toISOString(),
     });
+
+    const { markInstallationRepositoriesDisconnectedAdmin } = await import(
+      "@/services/repositories"
+    );
+    await markInstallationRepositoriesDisconnectedAdmin(installation.id);
+
     return { status: "ok", message: "Installation suspended" };
   }
 
   if (payload.action === "unsuspend" || payload.action === "created") {
-    await upsertInstallationAdmin({
+    const upserted = await upsertInstallationAdmin({
       installationId: installation.id,
       accountLogin: installation.account.login,
       accountType: installation.account.type,
@@ -365,6 +371,20 @@ async function handleInstallationEvent(
       status: "active",
       suspendedAt: null,
     });
+
+    if (
+      payload.action === "unsuspend" &&
+      upserted.ok &&
+      upserted.data.connectedByUserId
+    ) {
+      const { reactivateInstallationRepositoriesAdmin } = await import(
+        "@/services/repositories"
+      );
+      await reactivateInstallationRepositoriesAdmin(
+        installation.id,
+        upserted.data.connectedByUserId,
+      );
+    }
 
     // Repos are fully synced on setup callback when user is known.
     return {

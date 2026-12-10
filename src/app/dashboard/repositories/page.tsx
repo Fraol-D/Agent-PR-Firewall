@@ -67,6 +67,9 @@ export default async function RepositoriesPage({
     : { ok: true as const, data: [] };
 
   const repositories = reposResult.ok ? reposResult.data : [];
+  const activeRepositories = repositories.filter(
+    (r) => r.isActive !== false && r.connectionStatus !== "disconnected",
+  );
   const appConfigured = isGitHubAppConfigured();
   const webhookConfigured = isGitHubWebhookConfigured();
   const adminConfigured = isAdminClientConfigured();
@@ -127,7 +130,7 @@ export default async function RepositoriesPage({
         </Card>
       ) : null}
 
-      {repositories.length === 0 && reposResult.ok ? (
+      {activeRepositories.length === 0 && reposResult.ok ? (
         <>
           <ConnectRepoCard />
           <Card className="border-border/80 bg-card/80 shadow-none">
@@ -190,9 +193,9 @@ export default async function RepositoriesPage({
         </>
       ) : null}
 
-      {repositories.length > 0 ? (
+      {activeRepositories.length > 0 ? (
         <div className="grid gap-3">
-          {repositories.map((repo) => (
+          {activeRepositories.map((repo) => (
             <Card
               key={repo.id}
               className="border-border/80 bg-card/80 shadow-none"

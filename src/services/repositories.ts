@@ -18,6 +18,8 @@ export async function listUserRepositories(
       .from("repositories")
       .select("*")
       .eq("connected_by_user_id", userId)
+      .eq("is_active", true)
+      .neq("connection_status", "disconnected")
       .order("updated_at", { ascending: false });
 
     if (error) {
@@ -47,6 +49,8 @@ export async function getUserRepositoryById(
       .select("*")
       .eq("id", repositoryId)
       .eq("connected_by_user_id", userId)
+      .eq("is_active", true)
+      .neq("connection_status", "disconnected")
       .maybeSingle();
 
     if (error) {
@@ -305,6 +309,48 @@ export async function markRepositoriesDisconnectedAdmin(
 
   if (error) {
     console.error("markRepositoriesDisconnectedAdmin:", error.message);
+  }
+}
+
+export async function markInstallationRepositoriesDisconnectedAdmin(
+  githubInstallationId: number,
+): Promise<void> {
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from("repositories")
+    .update({
+      connection_status: "disconnected",
+      is_active: false,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("github_installation_id", githubInstallationId);
+
+  if (error) {
+    console.error(
+      "markInstallationRepositoriesDisconnectedAdmin:",
+      error.message,
+    );
+  }
+}
+
+export async function reactivateInstallationRepositoriesAdmin(
+  githubInstallationId: number,
+  connectedByUserId: string,
+): Promise<void> {
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from("repositories")
+    .update({
+      connection_status: "connected",
+      is_active: true,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("github_installation_id", githubInstallationId)
+    .eq("connected_by_user_id", connectedByUserId)
+    .eq("connection_status", "disconnected");
+
+  if (error) {
+    console.error("reactivateInstallationRepositoriesAdmin:", error.message);
   }
 }
 
