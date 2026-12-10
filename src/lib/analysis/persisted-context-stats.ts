@@ -5,8 +5,14 @@
 
 import type { DecisionEngineResult } from "@/lib/analysis/decision-engine";
 import type { ImpactAnalysisResult } from "@/lib/analysis/impact";
-import type { AnalysisContext } from "@/lib/analysis/types";
+import type {
+  AnalysisContext,
+  KbPredictedFailureMode,
+} from "@/lib/analysis/types";
 import type { IntentScopeResult } from "@/lib/analysis/scope/types";
+
+const MAX_KB_PERSISTED_MATCHES = 20;
+const MAX_KB_MATCHED_PATHS = 10;
 
 export interface PersistedContextStatsInput {
   contextStats: AnalysisContext["stats"];
@@ -15,12 +21,15 @@ export interface PersistedContextStatsInput {
   intentScope: IntentScopeResult;
   decisionEngine: DecisionEngineResult;
   impact: ImpactAnalysisResult;
+  knowledgeBase?: {
+    matches: KbPredictedFailureMode[];
+  };
 }
 
 export function buildPersistedContextStats(
   input: PersistedContextStatsInput,
 ): Record<string, unknown> {
-  return {
+  const persisted: Record<string, unknown> = {
     ...input.contextStats,
     baseSha: input.baseSha,
     headSha: input.headSha,
@@ -37,4 +46,17 @@ export function buildPersistedContextStats(
       graph: input.impact.impactGraph,
     },
   };
+
+  if (input.knowledgeBase) {
+    persisted.knowledgeBase = {
+      matches: input.knowledgeBase.matches
+        .slice(0, MAX_KB_PERSISTED_MATCHES)
+        .map((match) => ({
+          ...match,
+          matchedPaths: match.matchedPaths.slice(0, MAX_KB_MATCHED_PATHS),
+        })),
+    };
+  }
+
+  return persisted;
 }

@@ -29,6 +29,7 @@ import {
   XCircle,
 } from "lucide-react";
 
+import { FindingOutcomeButtons } from "@/components/dashboard/finding-outcome-buttons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -67,6 +68,7 @@ import type {
   MergeDecision,
   StructuredEvidence,
 } from "@/lib/analysis/types";
+import type { FindingOutcome } from "@/services/knowledge-base";
 import type { Decision } from "@/types/domain";
 import { cn } from "@/lib/utils";
 
@@ -237,6 +239,10 @@ export function AnalysisPanel({
   const [overrideBusy, setOverrideBusy] = useState(false);
   const [overrideError, setOverrideError] = useState<string | null>(null);
   const [overrideNote, setOverrideNote] = useState("");
+  const [outcomesState, setOutcomesState] = useState<{
+    analysisId: string;
+    outcomes: Record<string, FindingOutcome>;
+  } | null>(null);
   const userTriggeredRef = useRef(false);
   const progressTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -293,6 +299,43 @@ export function AnalysisPanel({
     feedbackState?.analysisId === analysis.id
       ? feedbackState.posted
       : null;
+
+  const findingOutcomes =
+    analysis?.id &&
+    analysis.status === "completed" &&
+    outcomesState?.analysisId === analysis.id
+      ? outcomesState.outcomes
+      : {};
+
+  // Load prior reviewer finding outcomes when a completed analysis is shown
+  useEffect(() => {
+    if (!analysis?.id || analysis.status !== "completed") {
+      return;
+    }
+    const analysisId = analysis.id;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch(`/api/analysis/${analysisId}/outcomes`);
+        const body = (await res.json()) as {
+          outcomes?: Record<string, FindingOutcome>;
+        };
+        if (cancelled || !res.ok) return;
+        setOutcomesState({
+          analysisId,
+          outcomes:
+            body.outcomes && typeof body.outcomes === "object"
+              ? body.outcomes
+              : {},
+        });
+      } catch {
+        /* ignore outcome load errors */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [analysis?.id, analysis?.status]);
 
   // Load prior feedback_posted status when a completed analysis is shown
   useEffect(() => {
@@ -1210,11 +1253,85 @@ export function AnalysisPanel({
               ) : (
                 <div className="space-y-3">
                   {analysis.findings.map((finding) => (
-                    <FindingCard key={finding.id} finding={finding} />
+                    <FindingCard
+                      key={finding.id}
+                      analysisId={analysis.id}
+                      finding={finding}
+                      initialOutcome={findingOutcomes[finding.id] ?? null}
+                    />
                   ))}
                 </div>
               )}
             </section>
+
+            {analysis.knowledgeBase?.matches &&
+            analysis.knowledgeBase.matches.length > 0 ? (
+              <section
+                aria-label="Past failures in these files"
+                className="space-y-3 rounded-3xl border border-border/70 bg-card/70 p-5"
+              >
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-sm font-semibold tracking-tight">
+                      Past failures in these files
+                    </h3>
+                    <Badge variant="outline" className="text-[10px]">
+                      Informational
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Historical failure patterns matched in this repository.
+                    Informational only — does not affect the decision.
+                  </p>
+                </div>
+                <ul className="space-y-2">
+                  {analysis.knowledgeBase.matches.map((match) => (
+                    <li
+                      key={match.patternId}
+                      className="space-y-1.5 rounded-2xl border border-border/60 bg-background/50 px-3 py-2.5 text-xs"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <p className="font-medium text-foreground">
+                          {match.failureMode}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted-foreground">
+                          <span>
+                            {match.occurrenceCount}{" "}
+                            {match.occurrenceCount === 1
+                              ? "occurrence"
+                              : "occurrences"}
+                          </span>
+                          <span>·</span>
+                          <span>
+                            {Math.round(match.likelihoodScore * 100)}% likelihood
+                          </span>
+                        </div>
+                      </div>
+                      <p className="font-mono text-[11px] text-muted-foreground">
+                        {match.pathGlob}
+                      </p>
+                      {match.matchedPaths.length > 0 ? (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {match.matchedPaths.slice(0, 3).map((filePath) => (
+                            <code
+                              key={filePath}
+                              className="rounded-md border border-border/60 bg-background/70 px-1.5 py-0.5 font-mono text-[10px]"
+                            >
+                              {filePath}
+                            </code>
+                          ))}
+                          {match.matchedPaths.length > 3 ? (
+                            <span className="text-[10px] text-muted-foreground">
+                              +{match.matchedPaths.length - 3} more
+                            </span>
+                          ) : null}
+                        </div>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
 
             {analysis.intentScope ? (
               <IntentScopeSection
@@ -1511,7 +1628,15 @@ function scopeMatchLabel(match: IntentScopeResult["scopeMatch"]): string {
   }
 }
 
-function FindingCard({ finding }: { finding: AnalysisFindingRecord }) {
+function FindingCard({
+  analysisId,
+  finding,
+  initialOutcome,
+}: {
+  analysisId: string;
+  finding: AnalysisFindingRecord;
+  initialOutcome?: FindingOutcome | null;
+}) {
   const [expanded, setExpanded] = useState(false);
   const evidence: StructuredEvidence =
     finding.structuredEvidence ?? structureFindingEvidence(finding);
@@ -1631,6 +1756,12 @@ function FindingCard({ finding }: { finding: AnalysisFindingRecord }) {
           {expanded ? "Show less" : "View more"}
         </Button>
       ) : null}
+
+      <FindingOutcomeButtons
+        analysisId={analysisId}
+        findingId={finding.id}
+        initialOutcome={initialOutcome}
+      />
     </article>
   );
 }

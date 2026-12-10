@@ -268,4 +268,23 @@ export interface AnalysisDetail extends AnalysisRecord {
     htmlUrl: string | null;
     conclusion: string;
   } | null;
+  /** Informational historical failure pattern matches from context_stats.knowledgeBase. */
+  knowledgeBase?: {
+    matches: KbPredictedFailureMode[];
+  } | null;
+}
+
+export interface KbPredictedFailureMode {
+  patternId: string;
+  pathGlob: string;
+  matchedPaths: string[];
+  findingCategory: string;
+  fileCategory: string;
+  riskArea: string | null;
+  failureMode: string;
+  typicalSeverity: FindingSeverity | null;
+  occurrenceCount: number;
+  confirmedCount: number;
+  falsePositiveCount: number;
+  likelihoodScore: number;
 }

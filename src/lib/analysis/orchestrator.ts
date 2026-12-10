@@ -27,11 +27,14 @@ import type {
   AiAnalysisResult,
   AnalysisContext,
   DeterministicAnalysisResult,
+  KbPredictedFailureMode,
 } from "@/lib/analysis/types";
+import { predictFailureModesAdmin } from "@/services/knowledge-base";
 
 export interface RunAnalysisInput {
   analysisId?: string;
   pullRequestId?: string;
+  repositoryId?: string;
   owner: string;
   repo: string;
   pullNumber: number;
@@ -68,6 +71,10 @@ export interface RunAnalysisOutput {
   finalDecision: DecisionEngineResult;
   /** §21.7 affected areas drafts for persistence. */
   affectedAreas: AffectedAreaDraft[];
+  /** Historical failure patterns matching changed paths (evidence only). */
+  knowledgeBase?: {
+    matches: KbPredictedFailureMode[];
+  };
   baseSha: string;
   headSha: string;
 }
@@ -195,13 +202,25 @@ export async function runPullRequestAnalysis(
   const risk = computeRiskFromFindings(calibratedFindings, deterministic);
 
   // Blast radius via reverse import graph (fresh GitHub tree @ headSha)
-  const impact = await analyzeImpact({
-    owner: input.owner,
-    repo: input.repo,
-    installationId: input.installationId,
-    headSha: pinnedHead,
-    changedFiles: deterministic.changedFiles,
-  });
+  // Run KB failure-mode prediction concurrently (evidence only; fail-soft).
+  const changedPaths = deterministic.changedFiles.map((f) => f.path);
+  const [impact, kbMatches] = await Promise.all([
+    analyzeImpact({
+      owner: input.owner,
+      repo: input.repo,
+      installationId: input.installationId,
+      headSha: pinnedHead,
+      changedFiles: deterministic.changedFiles,
+    }),
+    input.repositoryId
+      ? predictFailureModesAdmin(input.repositoryId, changedPaths).catch(
+          (err) => {
+            console.error("predictFailureModesAdmin unexpected:", err);
+            return [] as KbPredictedFailureMode[];
+          },
+        )
+      : Promise.resolve([] as KbPredictedFailureMode[]),
+  ]);
 
   logAnalysis("impact_analysis_completed", {
     analysisId: input.analysisId,
@@ -287,6 +306,9 @@ export async function runPullRequestAnalysis(
     impact,
     finalDecision,
     affectedAreas,
+    knowledgeBase: {
+      matches: kbMatches,
+    },
     baseSha,
     headSha: pinnedHead,
   };

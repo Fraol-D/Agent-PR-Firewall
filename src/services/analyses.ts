@@ -31,6 +31,7 @@ import type {
   ChangedFileEvidence,
   DeterministicAnalysisResult,
   FindingSeverity,
+  KbPredictedFailureMode,
   OverallAnalysisStatus,
 } from "@/lib/analysis/types";
 import type {
@@ -43,6 +44,75 @@ import type { Json, Tables } from "@/types/database";
 
 function emptySeverity(): Record<FindingSeverity, number> {
   return { info: 0, low: 0, medium: 0, high: 0, critical: 0 };
+}
+
+function parsePersistedKnowledgeBase(
+  raw: unknown,
+): { matches: KbPredictedFailureMode[] } | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return null;
+  }
+  const candidate = raw as { matches?: unknown };
+  if (!Array.isArray(candidate.matches)) {
+    return null;
+  }
+
+  const matches: KbPredictedFailureMode[] = [];
+  for (const item of candidate.matches) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    const m = item as Record<string, unknown>;
+    if (
+      typeof m.patternId !== "string" ||
+      typeof m.pathGlob !== "string" ||
+      typeof m.failureMode !== "string"
+    ) {
+      continue;
+    }
+    const sev = m.typicalSeverity;
+    const typicalSeverity: FindingSeverity | null =
+      sev === "info" ||
+      sev === "low" ||
+      sev === "medium" ||
+      sev === "high" ||
+      sev === "critical"
+        ? sev
+        : null;
+    matches.push({
+      patternId: m.patternId,
+      pathGlob: m.pathGlob,
+      matchedPaths: Array.isArray(m.matchedPaths)
+        ? m.matchedPaths.filter((p): p is string => typeof p === "string")
+        : [],
+      findingCategory:
+        typeof m.findingCategory === "string" ? m.findingCategory : "",
+      fileCategory: typeof m.fileCategory === "string" ? m.fileCategory : "",
+      riskArea: typeof m.riskArea === "string" ? m.riskArea : null,
+      failureMode: m.failureMode,
+      typicalSeverity,
+      occurrenceCount:
+        typeof m.occurrenceCount === "number" &&
+        Number.isFinite(m.occurrenceCount)
+          ? m.occurrenceCount
+          : 0,
+      confirmedCount:
+        typeof m.confirmedCount === "number" &&
+        Number.isFinite(m.confirmedCount)
+          ? m.confirmedCount
+          : 0,
+      falsePositiveCount:
+        typeof m.falsePositiveCount === "number" &&
+        Number.isFinite(m.falsePositiveCount)
+          ? m.falsePositiveCount
+          : 0,
+      likelihoodScore:
+        typeof m.likelihoodScore === "number" &&
+        Number.isFinite(m.likelihoodScore)
+          ? m.likelihoodScore
+          : 0,
+    });
+  }
+
+  return { matches };
 }
 
 /** Inline analysis maxDuration is 300s; treat longer as abandoned. */
@@ -541,6 +611,9 @@ export async function getAnalysisDetail(
     const impactGraph: ImpactGraphData | null = parsePersistedImpactGraph(
       impactStats?.graph,
     );
+    const knowledgeBase = parsePersistedKnowledgeBase(
+      contextStats?.knowledgeBase,
+    );
 
     const statsOverride = (
       contextStats as {
@@ -643,6 +716,7 @@ export async function getAnalysisDetail(
         impactGraph,
         humanOverride,
         checkRun,
+        knowledgeBase,
       },
     };
   } catch (err) {
@@ -842,6 +916,7 @@ export async function startPullRequestAnalysis(input: {
     await executeAnalysisJob({
       analysisId: created.id,
       pullRequestId: input.pullRequestId,
+      repositoryId: repo.id,
       headSha: pr.head_sha,
       pullNumber: pr.number,
       title: pr.title,
@@ -874,6 +949,7 @@ export async function startPullRequestAnalysis(input: {
 export async function executeAnalysisJob(job: {
   analysisId: string;
   pullRequestId: string;
+  repositoryId?: string;
   headSha: string;
   pullNumber: number;
   title: string;
@@ -921,6 +997,7 @@ export async function executeAnalysisJob(job: {
     const result = await runPullRequestAnalysis({
       analysisId: job.analysisId,
       pullRequestId: job.pullRequestId,
+      repositoryId: job.repositoryId,
       owner: job.owner,
       repo: job.name,
       pullNumber: job.pullNumber,
@@ -1191,6 +1268,7 @@ export async function persistCompletedAnalysis(
       intentScope: result.intentScope,
       decisionEngine: result.finalDecision,
       impact: result.impact,
+      knowledgeBase: result.knowledgeBase,
     }) as unknown as Json,
     p_risk_classification: result.risk.riskClassification,
     p_duration_ms: durationMs,
