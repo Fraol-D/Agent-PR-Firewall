@@ -56,6 +56,10 @@ import {
   buildOverallConfidenceReason,
 } from "@/lib/analysis/confidence";
 import { finalDecisionLabel } from "@/lib/analysis/decision-engine";
+import {
+  computeGraphPredictions,
+  predictionSummary,
+} from "@/lib/analysis/impact/graph-predictions";
 import { classificationLabel } from "@/lib/analysis/scope/classify-pr";
 import type {
   AnalysisDetail,
@@ -592,6 +596,20 @@ export function AnalysisPanel({
     ].filter(Boolean) as string[];
   }, [analysis]);
 
+  const graphPredictions = useMemo(
+    () =>
+      computeGraphPredictions(
+        analysis?.impactGraph ?? null,
+        analysis?.knowledgeBase?.matches ?? [],
+      ),
+    [analysis?.impactGraph, analysis?.knowledgeBase?.matches],
+  );
+
+  const graphPredictionCounts = useMemo(
+    () => predictionSummary(graphPredictions),
+    [graphPredictions],
+  );
+
   return (
     <Card className="shadow-none">
       <CardHeader className="space-y-3">
@@ -1098,9 +1116,26 @@ export function AnalysisPanel({
                 <CardDescription className="text-xs">
                   Files that import the changed files (up to 3 hops)
                 </CardDescription>
+                {graphPredictionCounts.total > 0 ? (
+                  <p className="text-xs text-amber-800 dark:text-amber-300">
+                    {graphPredictionCounts.total}{" "}
+                    {graphPredictionCounts.total === 1 ? "file" : "files"} in
+                    this graph{" "}
+                    {graphPredictionCounts.total === 1 ? "sits" : "sit"} in
+                    areas with past failures ({graphPredictionCounts.changed}{" "}
+                    changed, {graphPredictionCounts.dependents}{" "}
+                    {graphPredictionCounts.dependents === 1
+                      ? "dependent"
+                      : "dependents"}
+                    ). Informational.
+                  </p>
+                ) : null}
               </CardHeader>
               <CardContent>
-                <ImpactGraph graph={analysis.impactGraph ?? null} />
+                <ImpactGraph
+                  graph={analysis.impactGraph ?? null}
+                  predictions={graphPredictions}
+                />
               </CardContent>
             </Card>
 

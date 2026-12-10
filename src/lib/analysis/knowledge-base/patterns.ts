@@ -5,6 +5,8 @@
 
 import { createHash } from "node:crypto";
 
+export { globToRegExp } from "./glob";
+
 const MAX_GLOB_LENGTH = 500;
 
 /**
@@ -63,22 +65,6 @@ export function buildPatternKey(input: {
   const canonical =
     `${input.pathGlob.trim()}|${input.fileCategory.trim()}|${input.findingCategory.trim()}`.toLowerCase();
   return createHash("sha256").update(canonical).digest("hex");
-}
-
-/**
- * Convert a path glob to an anchored RegExp with the exact semantics of
- * SQL public.kb_glob_to_regex(p_glob). Used only for tests and local filtering.
- */
-export function globToRegExp(glob: string): RegExp {
-  const escaped = glob.replace(/[.+^$(){}|[\]\\]/g, "\\$&");
-  const pattern = escaped
-    .replaceAll("**/", "\u0001")
-    .replaceAll("**", "\u0002")
-    .replaceAll("*", "[^/]*")
-    .replaceAll("?", "[^/]")
-    .replaceAll("\u0001", "(.*/)?")
-    .replaceAll("\u0002", ".*");
-  return new RegExp(`^${pattern}$`);
 }
 
 /**

@@ -39,6 +39,7 @@ import {
   type ViewNodeKind,
   type ViewTier,
 } from "@/lib/analysis/impact/graph-view";
+import type { GraphNodePrediction } from "@/lib/analysis/impact/graph-predictions";
 import type {
   ImpactGraphData,
   ImpactGraphNode,
@@ -52,6 +53,7 @@ type ImpactNodeData = {
   isRoute: boolean;
   path: string;
   memberCount?: number;
+  prediction?: GraphNodePrediction;
 };
 
 type ImpactFlowNode = Node<ImpactNodeData, "impact">;
@@ -267,12 +269,18 @@ function useMediaQuery(query: string): boolean {
 }
 
 function ImpactNode({ data, selected }: NodeProps<ImpactFlowNode>) {
+  const hasPrediction = Boolean(
+    data.prediction && data.prediction.patterns.length > 0,
+  );
+
   return (
     <div
       title={data.path || data.label}
       className={cn(
         "flex max-w-[230px] items-center gap-1.5 rounded-lg border px-3 py-2 text-xs text-foreground shadow-xs transition-shadow",
         NODE_KIND_STYLES[data.kind].node,
+        hasPrediction &&
+          "outline-2 outline-dashed outline-offset-2 outline-amber-500/80 dark:outline-amber-400/80",
         selected && "ring-2 ring-ring",
       )}
     >
@@ -287,6 +295,18 @@ function ImpactNode({ data, selected }: NodeProps<ImpactFlowNode>) {
       {data.isRoute ? (
         <span className="shrink-0 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-foreground">
           route
+        </span>
+      ) : null}
+      {hasPrediction ? (
+        <span
+          aria-label="Past failures in this area"
+          className="inline-flex shrink-0 items-center gap-1 rounded bg-amber-500/15 px-1 py-0.5 text-[10px] font-medium text-amber-800 dark:bg-amber-400/20 dark:text-amber-300"
+        >
+          <span
+            aria-hidden
+            className="size-1.5 rounded-full bg-amber-500 dark:bg-amber-400"
+          />
+          history
         </span>
       ) : null}
       {data.kind === "group" && data.memberCount !== undefined ? (
@@ -396,10 +416,15 @@ class ImpactGraphErrorBoundary extends Component<
 
 interface ImpactListViewProps {
   graph: ImpactGraphData;
+  predictions?: Record<string, GraphNodePrediction>;
   onShowGraph: () => void;
 }
 
-function ImpactListView({ graph, onShowGraph }: ImpactListViewProps) {
+function ImpactListView({
+  graph,
+  predictions,
+  onShowGraph,
+}: ImpactListViewProps) {
   const { changed, direct, indirectByDir } = useMemo(() => {
     const changedNodes: ImpactGraphNode[] = [];
     const directNodes: ImpactGraphNode[] = [];
@@ -453,24 +478,42 @@ function ImpactListView({ graph, onShowGraph }: ImpactListViewProps) {
             Changed files ({changed.length})
           </h4>
           <ul className="min-w-0 space-y-1">
-            {changed.map((node) => (
-              <li
-                key={node.id}
-                className={cn(
-                  "flex min-w-0 items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 font-mono text-xs",
-                  NODE_KIND_STYLES.changed.node,
-                )}
-              >
-                <span className="min-w-0 truncate" title={node.path}>
-                  {node.path}
-                </span>
-                {node.isRoute ? (
-                  <span className="shrink-0 rounded bg-primary/10 px-1.5 py-0.5 font-sans text-[10px] font-medium">
-                    route
+            {changed.map((node) => {
+              const hasHistory = Boolean(predictions?.[node.path]?.patterns.length);
+              return (
+                <li
+                  key={node.id}
+                  className={cn(
+                    "flex min-w-0 items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 font-mono text-xs",
+                    NODE_KIND_STYLES.changed.node,
+                    hasHistory &&
+                      "outline-1 outline-dashed outline-offset-1 outline-amber-500/80 dark:outline-amber-400/80",
+                  )}
+                >
+                  <span className="min-w-0 truncate" title={node.path}>
+                    {node.path}
                   </span>
-                ) : null}
-              </li>
-            ))}
+                  {node.isRoute || hasHistory ? (
+                    <span className="flex shrink-0 items-center gap-1 font-sans">
+                      {node.isRoute ? (
+                        <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium">
+                          route
+                        </span>
+                      ) : null}
+                      {hasHistory ? (
+                        <span className="inline-flex items-center gap-1 rounded bg-amber-500/15 px-1 py-0.5 text-[10px] font-medium text-amber-800 dark:bg-amber-400/20 dark:text-amber-300">
+                          <span
+                            aria-hidden
+                            className="size-1.5 rounded-full bg-amber-500 dark:bg-amber-400"
+                          />
+                          history
+                        </span>
+                      ) : null}
+                    </span>
+                  ) : null}
+                </li>
+              );
+            })}
           </ul>
         </section>
       ) : null}
@@ -481,24 +524,42 @@ function ImpactListView({ graph, onShowGraph }: ImpactListViewProps) {
             Direct dependents ({direct.length})
           </h4>
           <ul className="min-w-0 space-y-1">
-            {direct.map((node) => (
-              <li
-                key={node.id}
-                className={cn(
-                  "flex min-w-0 items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 font-mono text-xs",
-                  NODE_KIND_STYLES.direct.node,
-                )}
-              >
-                <span className="min-w-0 truncate" title={node.path}>
-                  {node.path}
-                </span>
-                {node.isRoute ? (
-                  <span className="shrink-0 rounded bg-primary/10 px-1.5 py-0.5 font-sans text-[10px] font-medium">
-                    route
+            {direct.map((node) => {
+              const hasHistory = Boolean(predictions?.[node.path]?.patterns.length);
+              return (
+                <li
+                  key={node.id}
+                  className={cn(
+                    "flex min-w-0 items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 font-mono text-xs",
+                    NODE_KIND_STYLES.direct.node,
+                    hasHistory &&
+                      "outline-1 outline-dashed outline-offset-1 outline-amber-500/80 dark:outline-amber-400/80",
+                  )}
+                >
+                  <span className="min-w-0 truncate" title={node.path}>
+                    {node.path}
                   </span>
-                ) : null}
-              </li>
-            ))}
+                  {node.isRoute || hasHistory ? (
+                    <span className="flex shrink-0 items-center gap-1 font-sans">
+                      {node.isRoute ? (
+                        <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium">
+                          route
+                        </span>
+                      ) : null}
+                      {hasHistory ? (
+                        <span className="inline-flex items-center gap-1 rounded bg-amber-500/15 px-1 py-0.5 text-[10px] font-medium text-amber-800 dark:bg-amber-400/20 dark:text-amber-300">
+                          <span
+                            aria-hidden
+                            className="size-1.5 rounded-full bg-amber-500 dark:bg-amber-400"
+                          />
+                          history
+                        </span>
+                      ) : null}
+                    </span>
+                  ) : null}
+                </li>
+              );
+            })}
           </ul>
         </section>
       ) : null}
@@ -529,21 +590,39 @@ function ImpactListView({ graph, onShowGraph }: ImpactListViewProps) {
                   </span>
                 </div>
                 <ul className="min-w-0 space-y-1">
-                  {nodes.map((node) => (
-                    <li
-                      key={node.id}
-                      className="flex min-w-0 items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground"
-                    >
-                      <span className="min-w-0 truncate" title={node.path}>
-                        {node.label}
-                      </span>
-                      {node.isRoute ? (
-                        <span className="shrink-0 rounded bg-primary/10 px-1.5 py-0.5 font-sans text-[10px] font-medium text-foreground">
-                          route
+                  {nodes.map((node) => {
+                    const hasHistory = Boolean(
+                      predictions?.[node.path]?.patterns.length,
+                    );
+                    return (
+                      <li
+                        key={node.id}
+                        className="flex min-w-0 items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground"
+                      >
+                        <span className="min-w-0 truncate" title={node.path}>
+                          {node.label}
                         </span>
-                      ) : null}
-                    </li>
-                  ))}
+                        {node.isRoute || hasHistory ? (
+                          <span className="flex shrink-0 items-center gap-1 font-sans">
+                            {node.isRoute ? (
+                              <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-foreground">
+                                route
+                              </span>
+                            ) : null}
+                            {hasHistory ? (
+                              <span className="inline-flex items-center gap-1 rounded bg-amber-500/15 px-1 py-0.5 text-[10px] font-medium text-amber-800 dark:bg-amber-400/20 dark:text-amber-300">
+                                <span
+                                  aria-hidden
+                                  className="size-1.5 rounded-full bg-amber-500 dark:bg-amber-400"
+                                />
+                                history
+                              </span>
+                            ) : null}
+                          </span>
+                        ) : null}
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             ))}
@@ -614,7 +693,13 @@ function ImpactViewportSync({
   return null;
 }
 
-function ImpactGraphInner({ graph }: { graph: ImpactGraphData | null }) {
+function ImpactGraphInner({
+  graph,
+  predictions,
+}: {
+  graph: ImpactGraphData | null;
+  predictions?: Record<string, GraphNodePrediction>;
+}) {
   const isSmallScreen = useMediaQuery("(max-width: 640px)");
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [forceGraphView, setForceGraphView] = useState(false);
@@ -660,6 +745,15 @@ function ImpactGraphInner({ graph }: { graph: ImpactGraphData | null }) {
     return duplicated;
   }, [view.nodes]);
 
+  const hasPredictions = useMemo(
+    () =>
+      Boolean(
+        predictions &&
+          Object.values(predictions).some((entry) => entry.patterns.length > 0),
+      ),
+    [predictions],
+  );
+
   const flowNodes = useMemo<ImpactFlowNode[]>(
     () =>
       view.nodes.map((node) => ({
@@ -676,9 +770,13 @@ function ImpactGraphInner({ graph }: { graph: ImpactGraphData | null }) {
           isRoute: node.isRoute,
           path: node.path,
           memberCount: node.memberCount,
+          prediction:
+            node.kind !== "group" && predictions
+              ? predictions[node.path]
+              : undefined,
         },
       })),
-    [view.nodes, duplicatedLabels],
+    [view.nodes, duplicatedLabels, predictions],
   );
 
   const flowEdges = useMemo<Edge[]>(
@@ -752,6 +850,10 @@ function ImpactGraphInner({ graph }: { graph: ImpactGraphData | null }) {
   }
 
   const showListView = isSmallScreen && !forceGraphView;
+  const selectedPrediction =
+    selectedNode && selectedNode.kind !== "group" && predictions
+      ? (predictions[selectedNode.path] ?? null)
+      : null;
 
   return (
     <div className="min-w-0 space-y-3">
@@ -769,6 +871,14 @@ function ImpactGraphInner({ graph }: { graph: ImpactGraphData | null }) {
                 {NODE_KIND_STYLES[kind].label}
               </span>
             ))}
+            {hasPredictions ? (
+              <span className="inline-flex items-center gap-1.5">
+                <span className="inline-flex size-3 items-center justify-center rounded-sm border border-dashed border-amber-500 bg-amber-500/15 dark:border-amber-400 dark:bg-amber-400/20">
+                  <span className="size-1.5 rounded-full bg-amber-500 dark:bg-amber-400" />
+                </span>
+                Past failures here
+              </span>
+            ) : null}
           </div>
 
           <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-muted-foreground">
@@ -811,6 +921,7 @@ function ImpactGraphInner({ graph }: { graph: ImpactGraphData | null }) {
       {showListView && graph ? (
         <ImpactListView
           graph={graph}
+          predictions={predictions}
           onShowGraph={() => setForceGraphView(true)}
         />
       ) : (
@@ -920,6 +1031,39 @@ function ImpactGraphInner({ graph }: { graph: ImpactGraphData | null }) {
                   </div>
                 </div>
               </dl>
+
+              {selectedPrediction && selectedPrediction.patterns.length > 0 ? (
+                <div className="mt-3 space-y-2 border-t border-border/70 pt-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                      Past failures here
+                    </p>
+                    <span className="font-mono text-[10px] text-muted-foreground">
+                      Informational
+                    </span>
+                  </div>
+                  <ul className="max-h-44 space-y-1.5 overflow-y-auto">
+                    {selectedPrediction.patterns.map((pattern, index) => (
+                      <li
+                        key={`${pattern.patternId}-${index}`}
+                        className="space-y-0.5 rounded-lg border border-amber-500/30 bg-amber-500/5 px-2 py-1.5"
+                      >
+                        <p className="font-medium leading-snug text-foreground">
+                          {pattern.failureMode}
+                        </p>
+                        <p className="font-mono text-[10px] text-muted-foreground">
+                          {pattern.occurrenceCount}{" "}
+                          {pattern.occurrenceCount === 1
+                            ? "occurrence"
+                            : "occurrences"}{" "}
+                          · {Math.round(pattern.likelihoodScore * 100)}%
+                          likelihood
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
             </aside>
           ) : null}
         </div>
@@ -928,10 +1072,16 @@ function ImpactGraphInner({ graph }: { graph: ImpactGraphData | null }) {
   );
 }
 
-export function ImpactGraph({ graph }: { graph: ImpactGraphData | null }) {
+export function ImpactGraph({
+  graph,
+  predictions,
+}: {
+  graph: ImpactGraphData | null;
+  predictions?: Record<string, GraphNodePrediction>;
+}) {
   return (
     <ImpactGraphErrorBoundary>
-      <ImpactGraphInner graph={graph} />
+      <ImpactGraphInner graph={graph} predictions={predictions} />
     </ImpactGraphErrorBoundary>
   );
 }
