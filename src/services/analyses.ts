@@ -14,6 +14,7 @@ import {
   type DecisionEngineResult,
 } from "@/lib/analysis/decision-engine";
 import { structureFindingEvidence } from "@/lib/analysis/evidence";
+import { verifyFindingEvidence } from "@/lib/analysis/evidence-verify";
 import { parsePersistedImpactGraph } from "@/lib/analysis/impact/validate-persisted-graph";
 import { logAnalysis } from "@/lib/analysis/log";
 import { runPullRequestAnalysis } from "@/lib/analysis/orchestrator";
@@ -541,6 +542,10 @@ export async function getAnalysisDetail(
       excludeReason: f.exclude_reason,
       patchExcerpt: f.patch_excerpt,
     }));
+
+    for (const finding of mappedFindings) {
+      finding.evidenceVerification = verifyFindingEvidence(finding, changedFiles);
+    }
 
     const deterministicResult =
       (analysisRow.deterministic_result as unknown as DeterministicAnalysisResult) ??

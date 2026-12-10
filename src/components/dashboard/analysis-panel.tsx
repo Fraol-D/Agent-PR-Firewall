@@ -63,6 +63,7 @@ import type {
   AnalysisJobStatus,
   ConfidenceReason,
   DecisionTraceItem,
+  EvidenceVerificationStatus,
   FindingSeverity,
   IntentScopeResult,
   MergeDecision,
@@ -1628,6 +1629,33 @@ function scopeMatchLabel(match: IntentScopeResult["scopeMatch"]): string {
   }
 }
 
+function evidenceVerificationBadgeMeta(
+  status: EvidenceVerificationStatus,
+): { label: string; className: string } | null {
+  switch (status) {
+    case "verified":
+      return {
+        label: "Evidence verified",
+        className:
+          "border-transparent bg-emerald-600/15 text-emerald-950 dark:bg-transparent dark:text-risk-low",
+      };
+    case "partial":
+      return {
+        label: "Partly verified",
+        className:
+          "border-transparent bg-amber-600/15 text-amber-950 dark:bg-transparent dark:text-risk-review",
+      };
+    case "unverified":
+      return {
+        label: "Evidence not found in diff",
+        className:
+          "border-transparent bg-muted text-muted-foreground dark:bg-transparent dark:text-muted-foreground",
+      };
+    case "unavailable":
+      return null;
+  }
+}
+
 function FindingCard({
   analysisId,
   finding,
@@ -1642,6 +1670,11 @@ function FindingCard({
     finding.structuredEvidence ?? structureFindingEvidence(finding);
   const confidenceReason: ConfidenceReason =
     finding.confidenceReason ?? buildConfidenceReason(finding);
+  const verification = finding.evidenceVerification ?? null;
+  const verificationMeta = verification
+    ? evidenceVerificationBadgeMeta(verification.status)
+    : null;
+  const hasSnippet = Boolean(verification?.snippet);
   const longExplanation = (finding.explanation?.length ?? 0) > 220;
   const showFullEvidence = evidenceNeedsCollapse(evidence);
 
@@ -1660,6 +1693,15 @@ function FindingCard({
             {(finding.confidence * 100).toFixed(0)}% ·{" "}
             {titleCase(confidenceReason.level)}
           </span>
+        ) : null}
+        {verificationMeta && verification ? (
+          <Badge
+            variant="outline"
+            title={verification.reason}
+            className={cn("text-[10px]", verificationMeta.className)}
+          >
+            {verificationMeta.label}
+          </Badge>
         ) : null}
         {finding.isInference ? (
           <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
@@ -1718,6 +1760,17 @@ function FindingCard({
             {evidence.raw}
           </p>
         ) : null}
+        {expanded && verification?.snippet ? (
+          <div className="mt-3 border-t border-border/50 pt-3">
+            <p className="mb-1.5 font-mono text-[10px] text-muted-foreground">
+              Diff excerpt
+              {verification.lines ? ` · lines ${verification.lines}` : ""}
+            </p>
+            <pre className="overflow-x-auto rounded-md border border-border/60 bg-background/70 p-2 font-mono text-[11px] leading-relaxed text-foreground/90">
+              {verification.snippet}
+            </pre>
+          </div>
+        ) : null}
       </div>
 
       <p className="text-[11px] text-muted-foreground">
@@ -1737,7 +1790,7 @@ function FindingCard({
         </div>
       ) : null}
 
-      {longExplanation || showFullEvidence ? (
+      {longExplanation || showFullEvidence || hasSnippet ? (
         <Button
           type="button"
           variant="ghost"

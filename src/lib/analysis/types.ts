@@ -2,8 +2,14 @@
  * Stage 2 / 2.5 / 2.6 / 3 analysis domain types.
  */
 
+import type {
+  EvidenceVerification,
+  EvidenceVerificationStatus,
+} from "@/lib/analysis/evidence-verify";
 import type { ImpactGraphData } from "@/lib/analysis/impact/impact-graph";
 import type { IntentScopeResult } from "@/lib/analysis/scope/types";
+
+export type { EvidenceVerification, EvidenceVerificationStatus };
 
 export type {
   IntentScopeResult,
@@ -158,6 +164,8 @@ export interface StructuredFinding {
   confidenceReason?: ConfidenceReason | null;
   /** Stage 2.6 — optional structured view of evidence string. */
   structuredEvidence?: StructuredEvidence | null;
+  /** Read-time deterministic verification against persisted diff excerpts. */
+  evidenceVerification?: EvidenceVerification | null;
 }
 
 export interface AiAnalysisResult {
