@@ -1,0 +1,320 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "src/components/brand/logo.tsx",
+      "path": "src/components/brand/logo.tsx",
+      "previousPath": null,
+      "label": "logo.tsx",
+      "directory": "src/components/brand",
+      "category": "changed",
+      "analysisStatus": "analyzed",
+      "depth": 0,
+      "depthByOrigin": {},
+      "area": "UI Components",
+      "isRoute": false,
+      "originChangedFiles": [],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0,
+      "fileCategory": "frontend",
+      "changeType": "modified",
+      "additions": 2,
+      "deletions": 2
+    },
+    {
+      "id": "src/app/login/page.tsx",
+      "path": "src/app/login/page.tsx",
+      "previousPath": null,
+      "label": "page.tsx",
+      "directory": "src/app/login",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/components/brand/logo.tsx": 1
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/components/brand/logo.tsx"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/components/layout/dashboard-header.tsx",
+      "path": "src/components/layout/dashboard-header.tsx",
+      "previousPath": null,
+      "label": "dashboard-header.tsx",
+      "directory": "src/components/layout",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/components/brand/logo.tsx": 1
+      },
+      "area": "UI Components",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/components/brand/logo.tsx"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/components/layout/dashboard-sidebar.tsx",
+      "path": "src/components/layout/dashboard-sidebar.tsx",
+      "previousPath": null,
+      "label": "dashboard-sidebar.tsx",
+      "directory": "src/components/layout",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/components/brand/logo.tsx": 1
+      },
+      "area": "UI Components",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/components/brand/logo.tsx"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/components/layout/site-header.tsx",
+      "path": "src/components/layout/site-header.tsx",
+      "previousPath": null,
+      "label": "site-header.tsx",
+      "directory": "src/components/layout",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/components/brand/logo.tsx": 1
+      },
+      "area": "UI Components",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/components/brand/logo.tsx"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/dashboard/layout.tsx",
+      "path": "src/app/dashboard/layout.tsx",
+      "previousPath": null,
+      "label": "layout.tsx",
+      "directory": "src/app/dashboard",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/components/brand/logo.tsx": 2
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/components/brand/logo.tsx"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/page.tsx",
+      "path": "src/app/page.tsx",
+      "previousPath": null,
+      "label": "page.tsx",
+      "directory": "src/app",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/components/brand/logo.tsx": 2
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/components/brand/logo.tsx"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    }
+  ],
+  "edges": [
+    {
+      "id": "src/components/brand/logo.tsx->src/app/login/page.tsx",
+      "from": "src/components/brand/logo.tsx",
+      "to": "src/app/login/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/components/brand/logo.tsx"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/components/brand/logo.tsx->src/components/layout/dashboard-header.tsx",
+      "from": "src/components/brand/logo.tsx",
+      "to": "src/components/layout/dashboard-header.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/components/brand/logo.tsx"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/components/brand/logo.tsx->src/components/layout/dashboard-sidebar.tsx",
+      "from": "src/components/brand/logo.tsx",
+      "to": "src/components/layout/dashboard-sidebar.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/components/brand/logo.tsx"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/components/brand/logo.tsx->src/components/layout/site-header.tsx",
+      "from": "src/components/brand/logo.tsx",
+      "to": "src/components/layout/site-header.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/components/brand/logo.tsx"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/components/layout/dashboard-header.tsx->src/app/dashboard/layout.tsx",
+      "from": "src/components/layout/dashboard-header.tsx",
+      "to": "src/app/dashboard/layout.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/components/brand/logo.tsx"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/components/layout/dashboard-sidebar.tsx->src/app/dashboard/layout.tsx",
+      "from": "src/components/layout/dashboard-sidebar.tsx",
+      "to": "src/app/dashboard/layout.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/components/brand/logo.tsx"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/components/layout/dashboard-sidebar.tsx->src/components/layout/dashboard-header.tsx",
+      "from": "src/components/layout/dashboard-sidebar.tsx",
+      "to": "src/components/layout/dashboard-header.tsx",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/components/layout/site-header.tsx->src/app/page.tsx",
+      "from": "src/components/layout/site-header.tsx",
+      "to": "src/app/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/components/brand/logo.tsx"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    }
+  ],
+  "metadata": {
+    "maxDepth": 3,
+    "maxEdges": 1000,
+    "scannedFileCount": 120,
+    "treeFileCount": null,
+    "changedFileCount": 1,
+    "changedSourceNodeCount": 1,
+    "unmappedChangedFiles": [],
+    "directDependentNodeCount": 4,
+    "indirectDependentNodeCount": 2,
+    "eligibleEdgeCount": 8,
+    "cycleGroupCount": 0,
+    "cyclesTruncated": false,
+    "cycleGroups": [],
+    "truncatedFileScan": false,
+    "fetchErrorCount": 0,
+    "edgesTruncated": false,
+    "omittedEdgesTotal": 0,
+    "provenanceTruncated": false
+  }
+}

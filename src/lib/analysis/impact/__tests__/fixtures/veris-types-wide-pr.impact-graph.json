@@ -1,0 +1,2820 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "src/types/domain.ts",
+      "path": "src/types/domain.ts",
+      "previousPath": null,
+      "label": "domain.ts",
+      "directory": "src/types",
+      "category": "changed",
+      "analysisStatus": "analyzed",
+      "depth": 0,
+      "depthByOrigin": {},
+      "area": "Module",
+      "isRoute": false,
+      "originChangedFiles": [],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0,
+      "fileCategory": "backend",
+      "changeType": "modified",
+      "additions": 10,
+      "deletions": 2
+    },
+    {
+      "id": "src/components/dashboard/analysis-panel.tsx",
+      "path": "src/components/dashboard/analysis-panel.tsx",
+      "previousPath": null,
+      "label": "analysis-panel.tsx",
+      "directory": "src/components/dashboard",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/types/domain.ts": 1
+      },
+      "area": "UI Components",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/components/dashboard/connection-status-badge.tsx",
+      "path": "src/components/dashboard/connection-status-badge.tsx",
+      "previousPath": null,
+      "label": "connection-status-badge.tsx",
+      "directory": "src/components/dashboard",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/types/domain.ts": 1
+      },
+      "area": "UI Components",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/components/dashboard/pr-status-badge.tsx",
+      "path": "src/components/dashboard/pr-status-badge.tsx",
+      "previousPath": null,
+      "label": "pr-status-badge.tsx",
+      "directory": "src/components/dashboard",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/types/domain.ts": 1
+      },
+      "area": "UI Components",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/components/dashboard/pull-request-row.tsx",
+      "path": "src/components/dashboard/pull-request-row.tsx",
+      "previousPath": null,
+      "label": "pull-request-row.tsx",
+      "directory": "src/components/dashboard",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/types/domain.ts": 1
+      },
+      "area": "UI Components",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/components/layout/dashboard-header.tsx",
+      "path": "src/components/layout/dashboard-header.tsx",
+      "previousPath": null,
+      "label": "dashboard-header.tsx",
+      "directory": "src/components/layout",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/types/domain.ts": 1
+      },
+      "area": "UI Components",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/components/layout/site-header.tsx",
+      "path": "src/components/layout/site-header.tsx",
+      "previousPath": null,
+      "label": "site-header.tsx",
+      "directory": "src/components/layout",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/types/domain.ts": 1
+      },
+      "area": "UI Components",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/components/layout/user-menu.tsx",
+      "path": "src/components/layout/user-menu.tsx",
+      "previousPath": null,
+      "label": "user-menu.tsx",
+      "directory": "src/components/layout",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/types/domain.ts": 1
+      },
+      "area": "UI Components",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/lib/analysis/checks/map-check.ts",
+      "path": "src/lib/analysis/checks/map-check.ts",
+      "previousPath": null,
+      "label": "map-check.ts",
+      "directory": "src/lib/analysis/checks",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/types/domain.ts": 1
+      },
+      "area": "Library",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/lib/analysis/decision-engine/engine.ts",
+      "path": "src/lib/analysis/decision-engine/engine.ts",
+      "previousPath": null,
+      "label": "engine.ts",
+      "directory": "src/lib/analysis/decision-engine",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/types/domain.ts": 1
+      },
+      "area": "Library",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/lib/analysis/decision-engine/thresholds.ts",
+      "path": "src/lib/analysis/decision-engine/thresholds.ts",
+      "previousPath": null,
+      "label": "thresholds.ts",
+      "directory": "src/lib/analysis/decision-engine",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/types/domain.ts": 1
+      },
+      "area": "Library",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/lib/analysis/decision-engine/types.ts",
+      "path": "src/lib/analysis/decision-engine/types.ts",
+      "previousPath": null,
+      "label": "types.ts",
+      "directory": "src/lib/analysis/decision-engine",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/types/domain.ts": 1
+      },
+      "area": "Library",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/lib/analysis/feedback/build-feedback.ts",
+      "path": "src/lib/analysis/feedback/build-feedback.ts",
+      "previousPath": null,
+      "label": "build-feedback.ts",
+      "directory": "src/lib/analysis/feedback",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/types/domain.ts": 1
+      },
+      "area": "Library",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/lib/analysis/impact/index.ts",
+      "path": "src/lib/analysis/impact/index.ts",
+      "previousPath": null,
+      "label": "index.ts",
+      "directory": "src/lib/analysis/impact",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/types/domain.ts": 1
+      },
+      "area": "Library",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/lib/analysis/risk/index.ts",
+      "path": "src/lib/analysis/risk/index.ts",
+      "previousPath": null,
+      "label": "index.ts",
+      "directory": "src/lib/analysis/risk",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/types/domain.ts": 1
+      },
+      "area": "Library",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/lib/auth/session.ts",
+      "path": "src/lib/auth/session.ts",
+      "previousPath": null,
+      "label": "session.ts",
+      "directory": "src/lib/auth",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/types/domain.ts": 1
+      },
+      "area": "Authentication",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/services/analyses.ts",
+      "path": "src/services/analyses.ts",
+      "previousPath": null,
+      "label": "analyses.ts",
+      "directory": "src/services",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/types/domain.ts": 1
+      },
+      "area": "Backend",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/services/checks.ts",
+      "path": "src/services/checks.ts",
+      "previousPath": null,
+      "label": "checks.ts",
+      "directory": "src/services",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/types/domain.ts": 1
+      },
+      "area": "Backend",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/services/feedback.ts",
+      "path": "src/services/feedback.ts",
+      "previousPath": null,
+      "label": "feedback.ts",
+      "directory": "src/services",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/types/domain.ts": 1
+      },
+      "area": "Backend",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/services/github-installations.ts",
+      "path": "src/services/github-installations.ts",
+      "previousPath": null,
+      "label": "github-installations.ts",
+      "directory": "src/services",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/types/domain.ts": 1
+      },
+      "area": "Backend",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/services/mappers.ts",
+      "path": "src/services/mappers.ts",
+      "previousPath": null,
+      "label": "mappers.ts",
+      "directory": "src/services",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/types/domain.ts": 1
+      },
+      "area": "Backend",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/services/overrides.ts",
+      "path": "src/services/overrides.ts",
+      "previousPath": null,
+      "label": "overrides.ts",
+      "directory": "src/services",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/types/domain.ts": 1
+      },
+      "area": "Backend",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/services/pull-requests.ts",
+      "path": "src/services/pull-requests.ts",
+      "previousPath": null,
+      "label": "pull-requests.ts",
+      "directory": "src/services",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/types/domain.ts": 1
+      },
+      "area": "Backend",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/services/repositories.ts",
+      "path": "src/services/repositories.ts",
+      "previousPath": null,
+      "label": "repositories.ts",
+      "directory": "src/services",
+      "category": "direct_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 1,
+      "depthByOrigin": {
+        "src/types/domain.ts": 1
+      },
+      "area": "Backend",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/api/analysis/[id]/feedback/route.ts",
+      "path": "src/app/api/analysis/[id]/feedback/route.ts",
+      "previousPath": null,
+      "label": "route.ts",
+      "directory": "src/app/api/analysis/[id]/feedback",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/types/domain.ts": 2
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/api/analysis/[id]/override/route.ts",
+      "path": "src/app/api/analysis/[id]/override/route.ts",
+      "previousPath": null,
+      "label": "route.ts",
+      "directory": "src/app/api/analysis/[id]/override",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/types/domain.ts": 2
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/api/analysis/[id]/route.ts",
+      "path": "src/app/api/analysis/[id]/route.ts",
+      "previousPath": null,
+      "label": "route.ts",
+      "directory": "src/app/api/analysis/[id]",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/types/domain.ts": 2
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/api/analysis/start/route.ts",
+      "path": "src/app/api/analysis/start/route.ts",
+      "previousPath": null,
+      "label": "route.ts",
+      "directory": "src/app/api/analysis/start",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/types/domain.ts": 2
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/api/github/install/route.ts",
+      "path": "src/app/api/github/install/route.ts",
+      "previousPath": null,
+      "label": "route.ts",
+      "directory": "src/app/api/github/install",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/types/domain.ts": 2
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/api/github/setup/route.ts",
+      "path": "src/app/api/github/setup/route.ts",
+      "previousPath": null,
+      "label": "route.ts",
+      "directory": "src/app/api/github/setup",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/types/domain.ts": 2
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/api/github/sync-pull-requests/route.ts",
+      "path": "src/app/api/github/sync-pull-requests/route.ts",
+      "previousPath": null,
+      "label": "route.ts",
+      "directory": "src/app/api/github/sync-pull-requests",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/types/domain.ts": 2
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/api/github/sync/route.ts",
+      "path": "src/app/api/github/sync/route.ts",
+      "previousPath": null,
+      "label": "route.ts",
+      "directory": "src/app/api/github/sync",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/types/domain.ts": 2
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/api/github/webhooks/route.ts",
+      "path": "src/app/api/github/webhooks/route.ts",
+      "previousPath": null,
+      "label": "route.ts",
+      "directory": "src/app/api/github/webhooks",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/types/domain.ts": 2
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/dashboard/layout.tsx",
+      "path": "src/app/dashboard/layout.tsx",
+      "previousPath": null,
+      "label": "layout.tsx",
+      "directory": "src/app/dashboard",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/types/domain.ts": 2
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/dashboard/page.tsx",
+      "path": "src/app/dashboard/page.tsx",
+      "previousPath": null,
+      "label": "page.tsx",
+      "directory": "src/app/dashboard",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/types/domain.ts": 2
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/dashboard/pull-requests/[id]/page.tsx",
+      "path": "src/app/dashboard/pull-requests/[id]/page.tsx",
+      "previousPath": null,
+      "label": "page.tsx",
+      "directory": "src/app/dashboard/pull-requests/[id]",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/types/domain.ts": 2
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/dashboard/pull-requests/page.tsx",
+      "path": "src/app/dashboard/pull-requests/page.tsx",
+      "previousPath": null,
+      "label": "page.tsx",
+      "directory": "src/app/dashboard/pull-requests",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/types/domain.ts": 2
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/dashboard/repositories/page.tsx",
+      "path": "src/app/dashboard/repositories/page.tsx",
+      "previousPath": null,
+      "label": "page.tsx",
+      "directory": "src/app/dashboard/repositories",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/types/domain.ts": 2
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/dashboard/settings/page.tsx",
+      "path": "src/app/dashboard/settings/page.tsx",
+      "previousPath": null,
+      "label": "page.tsx",
+      "directory": "src/app/dashboard/settings",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/types/domain.ts": 2
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/app/page.tsx",
+      "path": "src/app/page.tsx",
+      "previousPath": null,
+      "label": "page.tsx",
+      "directory": "src/app",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/types/domain.ts": 2
+      },
+      "area": "Route",
+      "isRoute": true,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/lib/analysis/checks/index.ts",
+      "path": "src/lib/analysis/checks/index.ts",
+      "previousPath": null,
+      "label": "index.ts",
+      "directory": "src/lib/analysis/checks",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/types/domain.ts": 2
+      },
+      "area": "Library",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/lib/analysis/decision-engine/index.ts",
+      "path": "src/lib/analysis/decision-engine/index.ts",
+      "previousPath": null,
+      "label": "index.ts",
+      "directory": "src/lib/analysis/decision-engine",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/types/domain.ts": 2
+      },
+      "area": "Library",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/lib/analysis/feedback/index.ts",
+      "path": "src/lib/analysis/feedback/index.ts",
+      "previousPath": null,
+      "label": "index.ts",
+      "directory": "src/lib/analysis/feedback",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/types/domain.ts": 2
+      },
+      "area": "Library",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/lib/analysis/index.ts",
+      "path": "src/lib/analysis/index.ts",
+      "previousPath": null,
+      "label": "index.ts",
+      "directory": "src/lib/analysis",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/types/domain.ts": 2
+      },
+      "area": "Library",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/lib/analysis/orchestrator.ts",
+      "path": "src/lib/analysis/orchestrator.ts",
+      "previousPath": null,
+      "label": "orchestrator.ts",
+      "directory": "src/lib/analysis",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/types/domain.ts": 2
+      },
+      "area": "Library",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/lib/analysis/persisted-context-stats.ts",
+      "path": "src/lib/analysis/persisted-context-stats.ts",
+      "previousPath": null,
+      "label": "persisted-context-stats.ts",
+      "directory": "src/lib/analysis",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/types/domain.ts": 2
+      },
+      "area": "Library",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/services/github-events.ts",
+      "path": "src/services/github-events.ts",
+      "previousPath": null,
+      "label": "github-events.ts",
+      "directory": "src/services",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 2,
+      "depthByOrigin": {
+        "src/types/domain.ts": 2
+      },
+      "area": "Backend",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    },
+    {
+      "id": "src/lib/analysis/types.ts",
+      "path": "src/lib/analysis/types.ts",
+      "previousPath": null,
+      "label": "types.ts",
+      "directory": "src/lib/analysis",
+      "category": "indirect_dependent",
+      "analysisStatus": "analyzed",
+      "depth": 3,
+      "depthByOrigin": {
+        "src/types/domain.ts": 3
+      },
+      "area": "Library",
+      "isRoute": false,
+      "originChangedFiles": [
+        "src/types/domain.ts"
+      ],
+      "missingOrigins": [],
+      "provenanceComplete": true,
+      "unresolvedImportCount": 0,
+      "cycleGroupId": null,
+      "cycleComplete": null,
+      "omittedIncomingEdgeCount": 0,
+      "omittedOutgoingEdgeCount": 0
+    }
+  ],
+  "edges": [
+    {
+      "id": "src/components/dashboard/analysis-panel.tsx->src/app/dashboard/pull-requests/[id]/page.tsx",
+      "from": "src/components/dashboard/analysis-panel.tsx",
+      "to": "src/app/dashboard/pull-requests/[id]/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/components/dashboard/connection-status-badge.tsx->src/app/dashboard/repositories/page.tsx",
+      "from": "src/components/dashboard/connection-status-badge.tsx",
+      "to": "src/app/dashboard/repositories/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/components/dashboard/pr-status-badge.tsx->src/app/dashboard/pull-requests/[id]/page.tsx",
+      "from": "src/components/dashboard/pr-status-badge.tsx",
+      "to": "src/app/dashboard/pull-requests/[id]/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/components/dashboard/pr-status-badge.tsx->src/components/dashboard/pull-request-row.tsx",
+      "from": "src/components/dashboard/pr-status-badge.tsx",
+      "to": "src/components/dashboard/pull-request-row.tsx",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/components/dashboard/pull-request-row.tsx->src/app/dashboard/page.tsx",
+      "from": "src/components/dashboard/pull-request-row.tsx",
+      "to": "src/app/dashboard/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/components/dashboard/pull-request-row.tsx->src/app/dashboard/pull-requests/page.tsx",
+      "from": "src/components/dashboard/pull-request-row.tsx",
+      "to": "src/app/dashboard/pull-requests/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/components/layout/dashboard-header.tsx->src/app/dashboard/layout.tsx",
+      "from": "src/components/layout/dashboard-header.tsx",
+      "to": "src/app/dashboard/layout.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/components/layout/site-header.tsx->src/app/page.tsx",
+      "from": "src/components/layout/site-header.tsx",
+      "to": "src/app/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/components/layout/user-menu.tsx->src/components/layout/dashboard-header.tsx",
+      "from": "src/components/layout/user-menu.tsx",
+      "to": "src/components/layout/dashboard-header.tsx",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/components/layout/user-menu.tsx->src/components/layout/site-header.tsx",
+      "from": "src/components/layout/user-menu.tsx",
+      "to": "src/components/layout/site-header.tsx",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/checks/index.ts->src/lib/analysis/index.ts",
+      "from": "src/lib/analysis/checks/index.ts",
+      "to": "src/lib/analysis/index.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/checks/index.ts->src/services/checks.ts",
+      "from": "src/lib/analysis/checks/index.ts",
+      "to": "src/services/checks.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": true,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/checks/map-check.ts->src/lib/analysis/checks/index.ts",
+      "from": "src/lib/analysis/checks/map-check.ts",
+      "to": "src/lib/analysis/checks/index.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/decision-engine/engine.ts->src/lib/analysis/decision-engine/index.ts",
+      "from": "src/lib/analysis/decision-engine/engine.ts",
+      "to": "src/lib/analysis/decision-engine/index.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/decision-engine/index.ts->src/components/dashboard/analysis-panel.tsx",
+      "from": "src/lib/analysis/decision-engine/index.ts",
+      "to": "src/components/dashboard/analysis-panel.tsx",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": true,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/decision-engine/index.ts->src/lib/analysis/checks/map-check.ts",
+      "from": "src/lib/analysis/decision-engine/index.ts",
+      "to": "src/lib/analysis/checks/map-check.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": true,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/decision-engine/index.ts->src/lib/analysis/feedback/build-feedback.ts",
+      "from": "src/lib/analysis/decision-engine/index.ts",
+      "to": "src/lib/analysis/feedback/build-feedback.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": true,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/decision-engine/index.ts->src/lib/analysis/index.ts",
+      "from": "src/lib/analysis/decision-engine/index.ts",
+      "to": "src/lib/analysis/index.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/decision-engine/index.ts->src/lib/analysis/orchestrator.ts",
+      "from": "src/lib/analysis/decision-engine/index.ts",
+      "to": "src/lib/analysis/orchestrator.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/decision-engine/index.ts->src/lib/analysis/persisted-context-stats.ts",
+      "from": "src/lib/analysis/decision-engine/index.ts",
+      "to": "src/lib/analysis/persisted-context-stats.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/decision-engine/index.ts->src/lib/analysis/types.ts",
+      "from": "src/lib/analysis/decision-engine/index.ts",
+      "to": "src/lib/analysis/types.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 3,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/decision-engine/index.ts->src/services/analyses.ts",
+      "from": "src/lib/analysis/decision-engine/index.ts",
+      "to": "src/services/analyses.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": true,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/decision-engine/thresholds.ts->src/lib/analysis/decision-engine/engine.ts",
+      "from": "src/lib/analysis/decision-engine/thresholds.ts",
+      "to": "src/lib/analysis/decision-engine/engine.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/decision-engine/thresholds.ts->src/lib/analysis/decision-engine/index.ts",
+      "from": "src/lib/analysis/decision-engine/thresholds.ts",
+      "to": "src/lib/analysis/decision-engine/index.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/decision-engine/types.ts->src/lib/analysis/decision-engine/engine.ts",
+      "from": "src/lib/analysis/decision-engine/types.ts",
+      "to": "src/lib/analysis/decision-engine/engine.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/decision-engine/types.ts->src/lib/analysis/decision-engine/index.ts",
+      "from": "src/lib/analysis/decision-engine/types.ts",
+      "to": "src/lib/analysis/decision-engine/index.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/feedback/build-feedback.ts->src/lib/analysis/feedback/index.ts",
+      "from": "src/lib/analysis/feedback/build-feedback.ts",
+      "to": "src/lib/analysis/feedback/index.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/feedback/index.ts->src/lib/analysis/index.ts",
+      "from": "src/lib/analysis/feedback/index.ts",
+      "to": "src/lib/analysis/index.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/feedback/index.ts->src/services/feedback.ts",
+      "from": "src/lib/analysis/feedback/index.ts",
+      "to": "src/services/feedback.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": true,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/impact/index.ts->src/lib/analysis/index.ts",
+      "from": "src/lib/analysis/impact/index.ts",
+      "to": "src/lib/analysis/index.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/impact/index.ts->src/lib/analysis/orchestrator.ts",
+      "from": "src/lib/analysis/impact/index.ts",
+      "to": "src/lib/analysis/orchestrator.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/impact/index.ts->src/lib/analysis/persisted-context-stats.ts",
+      "from": "src/lib/analysis/impact/index.ts",
+      "to": "src/lib/analysis/persisted-context-stats.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/orchestrator.ts->src/lib/analysis/index.ts",
+      "from": "src/lib/analysis/orchestrator.ts",
+      "to": "src/lib/analysis/index.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/orchestrator.ts->src/services/analyses.ts",
+      "from": "src/lib/analysis/orchestrator.ts",
+      "to": "src/services/analyses.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": true,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/persisted-context-stats.ts->src/services/analyses.ts",
+      "from": "src/lib/analysis/persisted-context-stats.ts",
+      "to": "src/services/analyses.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": true,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/risk/index.ts->src/lib/analysis/index.ts",
+      "from": "src/lib/analysis/risk/index.ts",
+      "to": "src/lib/analysis/index.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/risk/index.ts->src/lib/analysis/orchestrator.ts",
+      "from": "src/lib/analysis/risk/index.ts",
+      "to": "src/lib/analysis/orchestrator.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/risk/index.ts->src/services/analyses.ts",
+      "from": "src/lib/analysis/risk/index.ts",
+      "to": "src/services/analyses.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/types.ts->src/components/dashboard/analysis-panel.tsx",
+      "from": "src/lib/analysis/types.ts",
+      "to": "src/components/dashboard/analysis-panel.tsx",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": true,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/types.ts->src/lib/analysis/impact/index.ts",
+      "from": "src/lib/analysis/types.ts",
+      "to": "src/lib/analysis/impact/index.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": true,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/types.ts->src/lib/analysis/index.ts",
+      "from": "src/lib/analysis/types.ts",
+      "to": "src/lib/analysis/index.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": true,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/types.ts->src/lib/analysis/orchestrator.ts",
+      "from": "src/lib/analysis/types.ts",
+      "to": "src/lib/analysis/orchestrator.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": true,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/types.ts->src/lib/analysis/persisted-context-stats.ts",
+      "from": "src/lib/analysis/types.ts",
+      "to": "src/lib/analysis/persisted-context-stats.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": true,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/types.ts->src/lib/analysis/risk/index.ts",
+      "from": "src/lib/analysis/types.ts",
+      "to": "src/lib/analysis/risk/index.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": true,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/analysis/types.ts->src/services/analyses.ts",
+      "from": "src/lib/analysis/types.ts",
+      "to": "src/services/analyses.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": true,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/auth/session.ts->src/app/api/analysis/[id]/feedback/route.ts",
+      "from": "src/lib/auth/session.ts",
+      "to": "src/app/api/analysis/[id]/feedback/route.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/auth/session.ts->src/app/api/analysis/[id]/override/route.ts",
+      "from": "src/lib/auth/session.ts",
+      "to": "src/app/api/analysis/[id]/override/route.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/auth/session.ts->src/app/api/analysis/[id]/route.ts",
+      "from": "src/lib/auth/session.ts",
+      "to": "src/app/api/analysis/[id]/route.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/auth/session.ts->src/app/api/analysis/start/route.ts",
+      "from": "src/lib/auth/session.ts",
+      "to": "src/app/api/analysis/start/route.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/auth/session.ts->src/app/api/github/install/route.ts",
+      "from": "src/lib/auth/session.ts",
+      "to": "src/app/api/github/install/route.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/auth/session.ts->src/app/api/github/setup/route.ts",
+      "from": "src/lib/auth/session.ts",
+      "to": "src/app/api/github/setup/route.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/auth/session.ts->src/app/api/github/sync-pull-requests/route.ts",
+      "from": "src/lib/auth/session.ts",
+      "to": "src/app/api/github/sync-pull-requests/route.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/auth/session.ts->src/app/api/github/sync/route.ts",
+      "from": "src/lib/auth/session.ts",
+      "to": "src/app/api/github/sync/route.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/auth/session.ts->src/app/dashboard/layout.tsx",
+      "from": "src/lib/auth/session.ts",
+      "to": "src/app/dashboard/layout.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/auth/session.ts->src/app/dashboard/page.tsx",
+      "from": "src/lib/auth/session.ts",
+      "to": "src/app/dashboard/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/auth/session.ts->src/app/dashboard/pull-requests/[id]/page.tsx",
+      "from": "src/lib/auth/session.ts",
+      "to": "src/app/dashboard/pull-requests/[id]/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/auth/session.ts->src/app/dashboard/pull-requests/page.tsx",
+      "from": "src/lib/auth/session.ts",
+      "to": "src/app/dashboard/pull-requests/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/auth/session.ts->src/app/dashboard/repositories/page.tsx",
+      "from": "src/lib/auth/session.ts",
+      "to": "src/app/dashboard/repositories/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/auth/session.ts->src/app/dashboard/settings/page.tsx",
+      "from": "src/lib/auth/session.ts",
+      "to": "src/app/dashboard/settings/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/lib/auth/session.ts->src/app/page.tsx",
+      "from": "src/lib/auth/session.ts",
+      "to": "src/app/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/analyses.ts->src/app/api/analysis/[id]/route.ts",
+      "from": "src/services/analyses.ts",
+      "to": "src/app/api/analysis/[id]/route.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/analyses.ts->src/app/api/analysis/start/route.ts",
+      "from": "src/services/analyses.ts",
+      "to": "src/app/api/analysis/start/route.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/analyses.ts->src/app/api/github/webhooks/route.ts",
+      "from": "src/services/analyses.ts",
+      "to": "src/app/api/github/webhooks/route.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/analyses.ts->src/app/dashboard/page.tsx",
+      "from": "src/services/analyses.ts",
+      "to": "src/app/dashboard/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/analyses.ts->src/app/dashboard/pull-requests/[id]/page.tsx",
+      "from": "src/services/analyses.ts",
+      "to": "src/app/dashboard/pull-requests/[id]/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/analyses.ts->src/services/feedback.ts",
+      "from": "src/services/analyses.ts",
+      "to": "src/services/feedback.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/analyses.ts->src/services/overrides.ts",
+      "from": "src/services/analyses.ts",
+      "to": "src/services/overrides.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/checks.ts->src/services/analyses.ts",
+      "from": "src/services/checks.ts",
+      "to": "src/services/analyses.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/checks.ts->src/services/overrides.ts",
+      "from": "src/services/checks.ts",
+      "to": "src/services/overrides.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/feedback.ts->src/app/api/analysis/[id]/feedback/route.ts",
+      "from": "src/services/feedback.ts",
+      "to": "src/app/api/analysis/[id]/feedback/route.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/github-events.ts->src/app/api/github/webhooks/route.ts",
+      "from": "src/services/github-events.ts",
+      "to": "src/app/api/github/webhooks/route.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/github-installations.ts->src/app/api/github/setup/route.ts",
+      "from": "src/services/github-installations.ts",
+      "to": "src/app/api/github/setup/route.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/github-installations.ts->src/app/api/github/sync/route.ts",
+      "from": "src/services/github-installations.ts",
+      "to": "src/app/api/github/sync/route.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/github-installations.ts->src/services/github-events.ts",
+      "from": "src/services/github-installations.ts",
+      "to": "src/services/github-events.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/mappers.ts->src/services/github-installations.ts",
+      "from": "src/services/mappers.ts",
+      "to": "src/services/github-installations.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/mappers.ts->src/services/pull-requests.ts",
+      "from": "src/services/mappers.ts",
+      "to": "src/services/pull-requests.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/mappers.ts->src/services/repositories.ts",
+      "from": "src/services/mappers.ts",
+      "to": "src/services/repositories.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/overrides.ts->src/app/api/analysis/[id]/override/route.ts",
+      "from": "src/services/overrides.ts",
+      "to": "src/app/api/analysis/[id]/override/route.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/pull-requests.ts->src/app/api/github/sync-pull-requests/route.ts",
+      "from": "src/services/pull-requests.ts",
+      "to": "src/app/api/github/sync-pull-requests/route.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/pull-requests.ts->src/app/dashboard/page.tsx",
+      "from": "src/services/pull-requests.ts",
+      "to": "src/app/dashboard/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/pull-requests.ts->src/app/dashboard/pull-requests/[id]/page.tsx",
+      "from": "src/services/pull-requests.ts",
+      "to": "src/app/dashboard/pull-requests/[id]/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/pull-requests.ts->src/app/dashboard/pull-requests/page.tsx",
+      "from": "src/services/pull-requests.ts",
+      "to": "src/app/dashboard/pull-requests/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/pull-requests.ts->src/services/github-events.ts",
+      "from": "src/services/pull-requests.ts",
+      "to": "src/services/github-events.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/repositories.ts->src/app/dashboard/page.tsx",
+      "from": "src/services/repositories.ts",
+      "to": "src/app/dashboard/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/repositories.ts->src/app/dashboard/pull-requests/page.tsx",
+      "from": "src/services/repositories.ts",
+      "to": "src/app/dashboard/pull-requests/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/repositories.ts->src/app/dashboard/repositories/page.tsx",
+      "from": "src/services/repositories.ts",
+      "to": "src/app/dashboard/repositories/page.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/repositories.ts->src/services/github-events.ts",
+      "from": "src/services/repositories.ts",
+      "to": "src/services/github-events.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 2,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/services/repositories.ts->src/services/github-installations.ts",
+      "from": "src/services/repositories.ts",
+      "to": "src/services/github-installations.ts",
+      "structuralRole": "secondary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [],
+      "minOriginHop": null,
+      "isBackTierEdge": false,
+      "isSameTierEdge": true,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/types/domain.ts->src/components/dashboard/analysis-panel.tsx",
+      "from": "src/types/domain.ts",
+      "to": "src/components/dashboard/analysis-panel.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/types/domain.ts->src/components/dashboard/connection-status-badge.tsx",
+      "from": "src/types/domain.ts",
+      "to": "src/components/dashboard/connection-status-badge.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/types/domain.ts->src/components/dashboard/pr-status-badge.tsx",
+      "from": "src/types/domain.ts",
+      "to": "src/components/dashboard/pr-status-badge.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/types/domain.ts->src/components/dashboard/pull-request-row.tsx",
+      "from": "src/types/domain.ts",
+      "to": "src/components/dashboard/pull-request-row.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/types/domain.ts->src/components/layout/dashboard-header.tsx",
+      "from": "src/types/domain.ts",
+      "to": "src/components/layout/dashboard-header.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/types/domain.ts->src/components/layout/site-header.tsx",
+      "from": "src/types/domain.ts",
+      "to": "src/components/layout/site-header.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/types/domain.ts->src/components/layout/user-menu.tsx",
+      "from": "src/types/domain.ts",
+      "to": "src/components/layout/user-menu.tsx",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/types/domain.ts->src/lib/analysis/checks/map-check.ts",
+      "from": "src/types/domain.ts",
+      "to": "src/lib/analysis/checks/map-check.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/types/domain.ts->src/lib/analysis/decision-engine/engine.ts",
+      "from": "src/types/domain.ts",
+      "to": "src/lib/analysis/decision-engine/engine.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/types/domain.ts->src/lib/analysis/decision-engine/thresholds.ts",
+      "from": "src/types/domain.ts",
+      "to": "src/lib/analysis/decision-engine/thresholds.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/types/domain.ts->src/lib/analysis/decision-engine/types.ts",
+      "from": "src/types/domain.ts",
+      "to": "src/lib/analysis/decision-engine/types.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/types/domain.ts->src/lib/analysis/feedback/build-feedback.ts",
+      "from": "src/types/domain.ts",
+      "to": "src/lib/analysis/feedback/build-feedback.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/types/domain.ts->src/lib/analysis/impact/index.ts",
+      "from": "src/types/domain.ts",
+      "to": "src/lib/analysis/impact/index.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/types/domain.ts->src/lib/analysis/risk/index.ts",
+      "from": "src/types/domain.ts",
+      "to": "src/lib/analysis/risk/index.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/types/domain.ts->src/lib/auth/session.ts",
+      "from": "src/types/domain.ts",
+      "to": "src/lib/auth/session.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/types/domain.ts->src/services/analyses.ts",
+      "from": "src/types/domain.ts",
+      "to": "src/services/analyses.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/types/domain.ts->src/services/checks.ts",
+      "from": "src/types/domain.ts",
+      "to": "src/services/checks.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/types/domain.ts->src/services/feedback.ts",
+      "from": "src/types/domain.ts",
+      "to": "src/services/feedback.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/types/domain.ts->src/services/github-installations.ts",
+      "from": "src/types/domain.ts",
+      "to": "src/services/github-installations.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/types/domain.ts->src/services/mappers.ts",
+      "from": "src/types/domain.ts",
+      "to": "src/services/mappers.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/types/domain.ts->src/services/overrides.ts",
+      "from": "src/types/domain.ts",
+      "to": "src/services/overrides.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/types/domain.ts->src/services/pull-requests.ts",
+      "from": "src/types/domain.ts",
+      "to": "src/services/pull-requests.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    },
+    {
+      "id": "src/types/domain.ts->src/services/repositories.ts",
+      "from": "src/types/domain.ts",
+      "to": "src/services/repositories.ts",
+      "structuralRole": "primary",
+      "resolutionKind": "direct_path",
+      "shortestForOrigins": [
+        "src/types/domain.ts"
+      ],
+      "minOriginHop": 1,
+      "isBackTierEdge": false,
+      "isSameTierEdge": false,
+      "isCycleEdge": false,
+      "cycleGroupId": null
+    }
+  ],
+  "metadata": {
+    "maxDepth": 3,
+    "maxEdges": 1000,
+    "scannedFileCount": 120,
+    "treeFileCount": null,
+    "changedFileCount": 1,
+    "changedSourceNodeCount": 1,
+    "unmappedChangedFiles": [],
+    "directDependentNodeCount": 23,
+    "indirectDependentNodeCount": 24,
+    "eligibleEdgeCount": 111,
+    "cycleGroupCount": 0,
+    "cyclesTruncated": false,
+    "cycleGroups": [],
+    "truncatedFileScan": false,
+    "fetchErrorCount": 0,
+    "edgesTruncated": false,
+    "omittedEdgesTotal": 0,
+    "provenanceTruncated": false
+  }
+}
