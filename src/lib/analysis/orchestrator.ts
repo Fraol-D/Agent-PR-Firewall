@@ -114,7 +114,40 @@ export async function runPullRequestAnalysis(
     linesDeleted: deterministicBase.linesDeleted,
   });
 
+  // Blast radius via reverse import graph (fresh GitHub tree @ headSha) and
+  // KB failure-mode prediction (evidence only; fail-soft) only depend on the
+  // pinned headSha and changed files, so start them concurrently with
+  // intent/scope analysis and the AI request.
+  const impactStarted = Date.now();
+  let impactDurationMs: number | null = null;
+  const impactPromise = analyzeImpact({
+    owner: input.owner,
+    repo: input.repo,
+    installationId: input.installationId,
+    headSha: pinnedHead,
+    changedFiles: deterministicBase.changedFiles,
+  });
+  // Record completion timing and attach a no-op rejection handler so an
+  // earlier failure (e.g. AI provider error) never emits unhandledRejection,
+  // while awaiting impactPromise still throws if impact itself fails.
+  impactPromise
+    .then(() => {
+      impactDurationMs = Date.now() - impactStarted;
+    })
+    .catch(() => {});
+
+  const changedPaths = deterministicBase.changedFiles.map((f) => f.path);
+  const kbMatchesPromise: Promise<KbPredictedFailureMode[]> = input.repositoryId
+    ? predictFailureModesAdmin(input.repositoryId, changedPaths).catch(
+        (err) => {
+          console.error("predictFailureModesAdmin unexpected:", err);
+          return [] as KbPredictedFailureMode[];
+        },
+      )
+    : Promise.resolve([] as KbPredictedFailureMode[]);
+
   // Stage 3 — intent extraction & scope verification (deterministic)
+  const scopeStarted = Date.now();
   const intentScope = await analyzeIntentAndScope({
     owner: input.owner,
     repo: input.repo,
@@ -133,6 +166,7 @@ export async function runPullRequestAnalysis(
     analysisId: input.analysisId,
     pullRequestId: input.pullRequestId,
     headSha: pinnedHead,
+    durationMs: Date.now() - scopeStarted,
     scopeMatch: intentScope.scopeMatch,
     coverage: intentScope.coverage,
     scopeCreep: intentScope.scopeCreepDetected,
@@ -201,31 +235,17 @@ export async function runPullRequestAnalysis(
   // Stage 2 risk (deterministic from findings + sensitive areas)
   const risk = computeRiskFromFindings(calibratedFindings, deterministic);
 
-  // Blast radius via reverse import graph (fresh GitHub tree @ headSha)
-  // Run KB failure-mode prediction concurrently (evidence only; fail-soft).
-  const changedPaths = deterministic.changedFiles.map((f) => f.path);
+  // Await blast radius and KB failure-mode prediction started after github fetch
   const [impact, kbMatches] = await Promise.all([
-    analyzeImpact({
-      owner: input.owner,
-      repo: input.repo,
-      installationId: input.installationId,
-      headSha: pinnedHead,
-      changedFiles: deterministic.changedFiles,
-    }),
-    input.repositoryId
-      ? predictFailureModesAdmin(input.repositoryId, changedPaths).catch(
-          (err) => {
-            console.error("predictFailureModesAdmin unexpected:", err);
-            return [] as KbPredictedFailureMode[];
-          },
-        )
-      : Promise.resolve([] as KbPredictedFailureMode[]),
+    impactPromise,
+    kbMatchesPromise,
   ]);
 
   logAnalysis("impact_analysis_completed", {
     analysisId: input.analysisId,
     pullRequestId: input.pullRequestId,
     headSha: pinnedHead,
+    durationMs: impactDurationMs ?? Date.now() - impactStarted,
     impactClassification: impact.impactClassification,
     impactConfidence: impact.confidence,
     directDependents: impact.directDependencyCount,

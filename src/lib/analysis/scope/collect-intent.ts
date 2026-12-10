@@ -30,37 +30,53 @@ export async function collectIntentSignals(input: {
   const commitMessages: string[] = [];
   const linkedIssues: IntentSignals["linkedIssues"] = [];
 
-  try {
-    const compare = await octokit.rest.repos.compareCommits({
-      owner: input.owner,
-      repo: input.repo,
-      base: input.baseSha,
-      head: input.headSha,
-    });
-    for (const c of compare.data.commits ?? []) {
-      const msg = c.commit?.message?.split("\n")[0]?.trim();
-      if (msg) commitMessages.push(msg);
-    }
-  } catch (err) {
-    if (!(err instanceof RequestError)) {
-      console.error("collectIntentSignals commits:", err);
-    }
-  }
+  const [compareMessages, listMessages] = await Promise.all([
+    (async (): Promise<string[]> => {
+      const msgs: string[] = [];
+      try {
+        const compare = await octokit.rest.repos.compareCommits({
+          owner: input.owner,
+          repo: input.repo,
+          base: input.baseSha,
+          head: input.headSha,
+        });
+        for (const c of compare.data.commits ?? []) {
+          const msg = c.commit?.message?.split("\n")[0]?.trim();
+          if (msg) msgs.push(msg);
+        }
+      } catch (err) {
+        if (!(err instanceof RequestError)) {
+          console.error("collectIntentSignals commits:", err);
+        }
+      }
+      return msgs;
+    })(),
+    // Also pull commit titles from the PR commits list (pagination capped)
+    (async (): Promise<string[]> => {
+      const msgs: string[] = [];
+      try {
+        const commits = await octokit.rest.pulls.listCommits({
+          owner: input.owner,
+          repo: input.repo,
+          pull_number: input.pullNumber,
+          per_page: 30,
+        });
+        for (const c of commits.data) {
+          const msg = c.commit?.message?.split("\n")[0]?.trim();
+          if (msg) msgs.push(msg);
+        }
+      } catch {
+        /* optional */
+      }
+      return msgs;
+    })(),
+  ]);
 
-  // Also pull commit titles from the PR commits list (pagination capped)
-  try {
-    const commits = await octokit.rest.pulls.listCommits({
-      owner: input.owner,
-      repo: input.repo,
-      pull_number: input.pullNumber,
-      per_page: 30,
-    });
-    for (const c of commits.data) {
-      const msg = c.commit?.message?.split("\n")[0]?.trim();
-      if (msg && !commitMessages.includes(msg)) commitMessages.push(msg);
-    }
-  } catch {
-    /* optional */
+  for (const msg of compareMessages) {
+    commitMessages.push(msg);
+  }
+  for (const msg of listMessages) {
+    if (!commitMessages.includes(msg)) commitMessages.push(msg);
   }
 
   const issueNums = parseIssueNumbers(
@@ -69,23 +85,30 @@ export async function collectIntentSignals(input: {
     commitMessages,
   );
 
-  for (const num of issueNums.slice(0, 5)) {
-    try {
-      const { data: issue } = await octokit.rest.issues.get({
-        owner: input.owner,
-        repo: input.repo,
-        issue_number: num,
-      });
-      // Skip if this "issue" is actually the same PR
-      if (issue.pull_request) continue;
-      linkedIssues.push({
-        number: issue.number,
-        title: issue.title ?? "",
-        body: issue.body ?? null,
-      });
-    } catch {
-      /* issue may be private or missing */
-    }
+  const fetchedIssues = await Promise.all(
+    issueNums.slice(0, 5).map(async (num) => {
+      try {
+        const { data: issue } = await octokit.rest.issues.get({
+          owner: input.owner,
+          repo: input.repo,
+          issue_number: num,
+        });
+        // Skip if this "issue" is actually the same PR
+        if (issue.pull_request) return null;
+        return {
+          number: issue.number,
+          title: issue.title ?? "",
+          body: issue.body ?? null,
+        };
+      } catch {
+        /* issue may be private or missing */
+        return null;
+      }
+    }),
+  );
+
+  for (const item of fetchedIssues) {
+    if (item) linkedIssues.push(item);
   }
 
   return {
